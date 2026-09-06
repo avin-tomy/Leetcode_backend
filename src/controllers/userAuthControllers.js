@@ -4,7 +4,6 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const redisClient = require('../config/redis');
 const validator = require('validator');
-const Submission = require('../models/submission');
 
 const registerUser = async(req,res)=>{
 try{
@@ -17,12 +16,17 @@ try{
 
     validate(req.body);
 
-    const passHash = await bcrypt.hash(req.body.password,10);
-    req.body.password = passHash;
+    const { firstName,lastName,emailId,password } = req.body;
 
-    req.body.userType = 'user';
+    const passHash = await bcrypt.hash(password,10);
 
-    const person = await User.create(req.body);
+    const person = await User.create({
+        firstName,
+        lastName,
+        emailId,
+        password:passHash,
+        userType:'user',
+    });
 
     const token = jwt.sign({_id:person._id,emailId:person.emailId,userType:person.userType},process.env.SECRET_KEY,{expiresIn:3600});
     
@@ -40,7 +44,7 @@ try{
     })
 }
 catch(err){
-    res.status(200).json({
+    res.status(400).json({
         user: null,
         message: err.message
     });
@@ -69,7 +73,7 @@ try{
         throw new Error('Invalid  credentials');
     }
 
-    const match = bcrypt.compare(password,person.password);
+    const match = await bcrypt.compare(password,person.password);
     if(!match){
         throw new Error('Invalid  credentials');
     }
@@ -91,7 +95,7 @@ try{
 
 }
 catch(err){
-    res.status(200).json({
+    res.status(401).json({
         user: null,
         message: err.message
     });
@@ -136,13 +140,18 @@ try{
 
     validate(req.body);
 
-    const passHash = await bcrypt.hash(req.body.password,10);
-    req.body.password = passHash;
+    const { firstName,lastName,emailId,password } = req.body;
 
-    req.body.userType = 'admin';
+    const passHash = await bcrypt.hash(password,10);
 
-    const person = await User.create(req.body);
-    
+    await User.create({
+        firstName,
+        lastName,
+        emailId,
+        password:passHash,
+        userType:'admin',
+    });
+
     res.status(201).send("Admin registered successfully");
 }
 catch(err){
@@ -154,9 +163,7 @@ catch(err){
 const deleteUser = async(req,res)=>{
 try{
     const userId = req.result._id;
-    await User.findByIdAndDelete(userId);
-
-    // await Submission.deleteMany({userId});
+    await User.findOneAndDelete({ _id:userId });
 
     res.status(200).send('User deleted successfully');
 

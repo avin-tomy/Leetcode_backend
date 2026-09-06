@@ -99,7 +99,7 @@ const deleteVideo = async (req,res)=>{
 try{
     const { problemId } = req.params;
 
-    const video = await SolutionVideo.findOneAndDelete(problemId);
+    const video = await SolutionVideo.findOneAndDelete({ problemId });
     if(!video){
         res.status(404).json({ error: 'Video not found' });
         return;

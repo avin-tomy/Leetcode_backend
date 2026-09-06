@@ -3,11 +3,10 @@ const Problem = require('../models/problem');
 const User = require('../models/user');
 const Submission = require('../models/submission');
 const SolutionVideo = require('../models/solutionVideo');
-const decode = require('../utils/decode');
 
 const createProblem = async(req,res)=>{
 try{
-    const { tittle,difficulty,discription,visibleTestCases,
+    const { tittle,difficulty,description,visibleTestCases,
     hiddenTestCases,topic,initialCode,referenceSolution } = req.body;
 
     const submissions = [];
@@ -58,7 +57,14 @@ try{
     }
     
     const newProblem = await Problem.create({
-        ...req.body,
+        tittle,
+        difficulty,
+        description,
+        visibleTestCases,
+        hiddenTestCases,
+        topic,
+        initialCode,
+        referenceSolution,
         problemCreator:req.result._id,
     });
 
@@ -88,8 +94,8 @@ try{
         return;
     }
 
-    const { tittle,difficulty,discription,visibleTestCases,
-    hiddenTestCases,topic,initialCode,referenceSolution,problemCreator } = req.body;
+    const { tittle,difficulty,description,visibleTestCases,
+    hiddenTestCases,topic,initialCode,referenceSolution } = req.body;
 
     const submissions = [];
 
@@ -138,7 +144,16 @@ try{
         return;
     }
 
-    const updatedProblem = await Problem.findByIdAndUpdate(problemId,{...req.body},{runValidators:true,new:true})
+    const updatedProblem = await Problem.findByIdAndUpdate(problemId,{
+        tittle,
+        difficulty,
+        description,
+        visibleTestCases,
+        hiddenTestCases,
+        topic,
+        initialCode,
+        referenceSolution,
+    },{runValidators:true,new:true})
 
     res.status(201).json({
         error:false,
@@ -189,10 +204,21 @@ try{
         return;
     }
 
+    const problemData = problem.toObject();
+    const isAdmin = req.result.userType==='admin';
+    const hasSolved = req.result.problemsSolved.some((id)=>id.toString()===problemId);
+
+    if(!isAdmin){
+        delete problemData.hiddenTestCases;
+    }
+    if(!isAdmin && !hasSolved){
+        delete problemData.referenceSolution;
+    }
+
     const video = await SolutionVideo.findOne({ problemId });
     if(video){
         const responseData = {
-            ...problem.toObject(),
+            ...problemData,
             secureUrl: video.secureUrl,
             thumbnailUrl: video.thumbnailUrl,
             duration: video.duration
@@ -202,7 +228,7 @@ try{
         return;
     }
 
-    res.status(200).send(problem);
+    res.status(200).send(problemData);
 
 }
 catch(err){

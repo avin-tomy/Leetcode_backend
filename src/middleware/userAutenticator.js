@@ -29,7 +29,7 @@ try{
     next();
 }
 catch(err){
-    res.status(200).json({
+    res.status(401).json({
         user: null,
         message: err.message
     });

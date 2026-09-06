@@ -1,7 +1,6 @@
 const Problem = require('../models/problem');
 const Submission = require('../models/submission');
 const { getLanguageId,submitBatch,getBatchResult } = require('../utils/userProblemUtils');
-const decode = require('../utils/decode');
 
 const submitProblem = async(req,res)=>{
 try{

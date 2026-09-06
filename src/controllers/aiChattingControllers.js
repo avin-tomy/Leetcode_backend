@@ -5,8 +5,7 @@ try{
     const {messages,tittle,description,visibleTestCases,initialCode} = req.body;
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
-    async function main() {
-        const response = await ai.models.generateContent({
+    const response = await ai.models.generateContent({
             model: "gemini-3-flash-preview",
             contents: messages,
             config: {
@@ -40,15 +39,13 @@ try{
             }
         });
 
-        res.status(200).json({
-            message:response.text
-        });
-    }
-    main();
+    res.status(200).json({
+        message:response.text
+    });
 
 }
 catch(err){
-    res.status(200).json({
+    res.status(500).json({
         message: "Internal server error"
     });
 }

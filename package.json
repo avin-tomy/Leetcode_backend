@@ -4,11 +4,16 @@
   "description": "",
   "main": "src/index.js",
   "scripts": {
-    "dev": "nodemon src/index.js"
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "build": "npm install --prefix ./Frontend && npm run build:singleservice --prefix ./Frontend"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
   "dependencies": {
     "@google/genai": "^1.48.0",
     "axios": "^1.13.6",

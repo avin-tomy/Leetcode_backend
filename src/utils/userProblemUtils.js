@@ -33,6 +33,7 @@ const submitBatch = async (submissions)=>{
         }
         catch(error){
             console.error(error);
+            throw new Error('Failed to submit code to Judge0');
         }
     }
 
@@ -72,15 +73,21 @@ const getBatchResult = async (tokens)=>{
         }
     }
 
-    while(true){
+    const maxAttempts = 15;
+    for(let attempt=0;attempt<maxAttempts;attempt++){
         await sleep(1000);
         const batchResult = await fetchData();
-        
+        if(!batchResult || !batchResult.submissions){
+            throw new Error('Judge0 did not return a valid batch result');
+        }
+
         const isFinished = batchResult.submissions.every((obj)=>obj.status_id>=3);
         if(isFinished){
             return batchResult.submissions;
         }
     }
+
+    throw new Error('Judge0 took too long to process the submission');
 }
 
 module.exports = { getLanguageId,submitBatch,getBatchResult };

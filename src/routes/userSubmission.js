@@ -1,7 +1,7 @@
 const express = require('express');
 const userAuthenticator = require('../middleware/userAutenticator');
 const { submitProblem,runProblem } = require('../controllers/userSubmissionControllers');
-const rateLimiter = require('../middleware/rateLimiter');
+const { rateLimiter } = require('../middleware/rateLimiter');
 
 const submissionRouter = express.Router();
 

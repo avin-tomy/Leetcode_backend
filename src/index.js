@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const path = require('path');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const connectDatabase = require('./config/db');
@@ -13,10 +14,12 @@ const cors = require('cors');
 
 const app = express();
 
-app.use(cors({
-    origin: process.env.CORS_ORIGIN,
-    credentials: true
-}));
+if(process.env.CORS_ORIGIN){
+    app.use(cors({
+        origin: process.env.CORS_ORIGIN,
+        credentials: true
+    }));
+}
 
 app.use(express.json());
 app.use(cookieParser());
@@ -26,6 +29,12 @@ app.use('/userProblem',problemRouter);
 app.use('/userSubmission',submissionRouter);
 app.use('/ai',aiRouter);
 app.use('/videoSolution',videoRouter);
+
+const frontendDistPath = process.env.FRONTEND_DIST_PATH || path.join(__dirname,'..','Frontend','dist');
+app.use(express.static(frontendDistPath));
+app.use((req,res)=>{
+    res.sendFile(path.join(frontendDistPath,'index.html'));
+});
 
 const initialiseConnection = async()=>{
 try{
