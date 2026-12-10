@@ -1,38 +1,53 @@
 const redisClient = require('../config/redis');
 
-const rateLimiter = async (req,res,next)=>{
-    try{
-        const userId = req.result._id;
-        const notAllowed = await redisClient.exists(`userId:${userId}`);
-        if(notAllowed){
-            res.status(429).send('Please wait for 10 seconds before next run/submission of code');
-            return;
+const windowLimiter = ({ keyPrefix, limit, windowSeconds, message }) => async (req, res, next) => {
+    try {
+        const id = req.result?._id?.toString() || req.ip;
+        const key = `${keyPrefix}:${id}`;
+        const count = await redisClient.incr(key);
+        if (count === 1) {
+            await redisClient.expire(key, windowSeconds);
         }
-        await redisClient.set(`userId:${userId}`,'Recently submitted');
-        await redisClient.expire(`userId:${userId}`,10);
-        next();
+        if (count > limit) {
+            return res.status(429).json({ message });
+        }
+        return next();
+    } catch (err) {
+        console.error('Rate limiter error:', err.message);
+        // Fail open would weaken protection; fail closed with 503 for safety.
+        return res.status(503).json({ message: 'Rate limiter unavailable. Please try again.' });
     }
-    catch(err){
-        res.status(500).send('Error: '+err);
-    }
-}
+};
 
-const authRateLimiter = async (req,res,next)=>{
-    try{
+const rateLimiter = windowLimiter({
+    keyPrefix: 'submitRun',
+    limit: 1,
+    windowSeconds: 10,
+    message: 'Please wait 10 seconds before the next run/submission.',
+});
+
+const authRateLimiter = async (req, res, next) => {
+    try {
         const key = `authAttempt:${req.ip}`;
         const attempts = await redisClient.incr(key);
-        if(attempts===1){
-            await redisClient.expire(key,60);
+        if (attempts === 1) {
+            await redisClient.expire(key, 60);
         }
-        if(attempts>10){
-            res.status(429).send('Too many attempts. Please try again in a minute.');
-            return;
+        if (attempts > 10) {
+            return res.status(429).json({ message: 'Too many attempts. Please try again in a minute.' });
         }
-        next();
+        return next();
+    } catch (err) {
+        console.error('Auth rate limiter error:', err.message);
+        return res.status(503).json({ message: 'Rate limiter unavailable. Please try again.' });
     }
-    catch(err){
-        res.status(500).send('Error: '+err);
-    }
-}
+};
 
-module.exports = { rateLimiter,authRateLimiter };
+const aiRateLimiter = windowLimiter({
+    keyPrefix: 'aiChat',
+    limit: 20,
+    windowSeconds: 60,
+    message: 'Too many AI requests. Please wait a minute and try again.',
+});
+
+module.exports = { rateLimiter, authRateLimiter, aiRateLimiter };

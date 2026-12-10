@@ -5,186 +5,188 @@ const bcrypt = require('bcrypt');
 const redisClient = require('../config/redis');
 const validator = require('validator');
 
-const registerUser = async(req,res)=>{
-try{
-    const mandatoryFields = ['firstName','emailId','password'];
+const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: 1000 * 60 * 60, // 1 hour
+};
 
-    const isAllowed = mandatoryFields.every((field)=>Object.keys(req.body).includes(field));
-    if(!isAllowed){
-        throw new Error("Some fields are missing");
+const clearCookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+};
+
+const buildUserPayload = (person) => ({
+    _id: person._id,
+    firstName: person.firstName,
+    lastName: person.lastName,
+    emailId: person.emailId,
+    role: person.userType,
+});
+
+const signToken = (person) => jwt.sign(
+    { _id: person._id, emailId: person.emailId, userType: person.userType },
+    process.env.SECRET_KEY,
+    { expiresIn: 3600 }
+);
+
+const registerUser = async (req, res) => {
+    try {
+        const mandatoryFields = ['firstName', 'emailId', 'password'];
+        const isAllowed = mandatoryFields.every((field) => Object.keys(req.body).includes(field));
+        if (!isAllowed) {
+            return res.status(400).json({ user: null, message: 'Some fields are missing' });
+        }
+
+        validate(req.body);
+
+        const { firstName, lastName, emailId, password } = req.body;
+        const existing = await User.findOne({ emailId: emailId.toLowerCase().trim() });
+        if (existing) {
+            return res.status(409).json({ user: null, message: 'Email is already registered' });
+        }
+
+        const passHash = await bcrypt.hash(password, 10);
+        const person = await User.create({
+            firstName,
+            lastName,
+            emailId: emailId.toLowerCase().trim(),
+            password: passHash,
+            userType: 'user',
+        });
+
+        const token = signToken(person);
+        const reply = buildUserPayload(person);
+
+        res.cookie('token', token, cookieOptions);
+        return res.status(201).json({
+            user: reply,
+            message: 'User registered successfully'
+        });
+    } catch (err) {
+        const status = err.code === 11000 ? 409 : 400;
+        const message = err.code === 11000 ? 'Email is already registered' : err.message;
+        return res.status(status).json({ user: null, message });
     }
+};
 
-    validate(req.body);
+const loginUser = async (req, res) => {
+    try {
+        const mandatoryFields = ['emailId', 'password'];
+        const isAllowed = mandatoryFields.every((field) => Object.keys(req.body).includes(field));
+        if (!isAllowed) {
+            return res.status(400).json({ user: null, message: 'Some fields are missing' });
+        }
 
-    const { firstName,lastName,emailId,password } = req.body;
+        const { emailId, password } = req.body;
+        if (!validator.isEmail(String(emailId || ''))) {
+            return res.status(401).json({ user: null, message: 'Invalid credentials' });
+        }
 
-    const passHash = await bcrypt.hash(password,10);
+        const person = await User.findOne({ emailId: emailId.toLowerCase().trim() });
+        if (!person) {
+            return res.status(401).json({ user: null, message: 'Invalid credentials' });
+        }
 
-    const person = await User.create({
-        firstName,
-        lastName,
-        emailId,
-        password:passHash,
-        userType:'user',
+        const match = await bcrypt.compare(password, person.password);
+        if (!match) {
+            return res.status(401).json({ user: null, message: 'Invalid credentials' });
+        }
+
+        const token = signToken(person);
+        const reply = buildUserPayload(person);
+
+        res.cookie('token', token, cookieOptions);
+        return res.status(200).json({
+            user: reply,
+            message: 'User logged in successfully'
+        });
+    } catch (err) {
+        return res.status(401).json({ user: null, message: 'Invalid credentials' });
+    }
+};
+
+const logoutUser = async (req, res) => {
+    try {
+        const { token } = req.cookies;
+        if (token) {
+            const payload = jwt.decode(token);
+            await redisClient.set(`token:${token}`, 'blocked');
+            if (payload?.exp) {
+                await redisClient.expireAt(`token:${token}`, payload.exp);
+            } else {
+                await redisClient.expire(`token:${token}`, 3600);
+            }
+        }
+
+        res.clearCookie('token', clearCookieOptions);
+        return res.status(200).json({ message: 'User logged out successfully' });
+    } catch (err) {
+        return res.status(500).json({ message: 'Failed to logout' });
+    }
+};
+
+const fetchProfile = async (req, res) => {
+    try {
+        const { _id, firstName, lastName, emailId, userType, problemsSolved, createdAt } = req.result;
+        const userProfile = { _id, firstName, lastName, emailId, userType, problemsSolved, createdAt };
+        return res.status(200).json(userProfile);
+    } catch (err) {
+        return res.status(500).json({ message: 'Failed to fetch profile' });
+    }
+};
+
+const registerAdmin = async (req, res) => {
+    try {
+        const mandatoryFields = ['firstName', 'emailId', 'password'];
+        const isAllowed = mandatoryFields.every((field) => Object.keys(req.body).includes(field));
+        if (!isAllowed) {
+            return res.status(400).json({ message: 'Some fields are missing' });
+        }
+
+        validate(req.body);
+
+        const { firstName, lastName, emailId, password } = req.body;
+        const existing = await User.findOne({ emailId: emailId.toLowerCase().trim() });
+        if (existing) {
+            return res.status(409).json({ message: 'Email is already registered' });
+        }
+        const passHash = await bcrypt.hash(password, 10);
+
+        await User.create({
+            firstName,
+            lastName,
+            emailId: emailId.toLowerCase().trim(),
+            password: passHash,
+            userType: 'admin',
+        });
+
+        return res.status(201).json({ message: 'Admin registered successfully' });
+    } catch (err) {
+        const status = err.code === 11000 ? 409 : 400;
+        const message = err.code === 11000 ? 'Email is already registered' : err.message;
+        return res.status(status).json({ message });
+    }
+};
+
+const deleteUser = async (req, res) => {
+    try {
+        const userId = req.result._id;
+        await User.findByIdAndDelete(userId);
+        return res.status(200).json({ message: 'User deleted successfully' });
+    } catch (err) {
+        return res.status(500).json({ message: 'Failed to delete user' });
+    }
+};
+
+const checkAuth = async (req, res) => {
+    const reply = buildUserPayload(req.result);
+    return res.status(200).json({
+        user: reply,
+        message: 'User is authenticated'
     });
+};
 
-    const token = jwt.sign({_id:person._id,emailId:person.emailId,userType:person.userType},process.env.SECRET_KEY,{expiresIn:3600});
-    
-    const reply = {
-        _id:person._id,
-        firstName:person.firstName,
-        emailId:person.emailId,
-        role:person.userType
-    }
-
-    res.cookie('token',token,{maxAge:1000*3600});
-    res.status(201).json({
-        user:reply,
-        message:'User registered successfully'
-    })
-}
-catch(err){
-    res.status(400).json({
-        user: null,
-        message: err.message
-    });
-}
-
-}
-
-const loginUser = async(req,res)=>{
-try{
-    const mandatoryFields = ['emailId','password'];
-
-    const isAllowed = mandatoryFields.every((field)=>Object.keys(req.body).includes(field));
-    if(!isAllowed){
-        throw new Error("Some fields are missing");
-    }
-
-    const {emailId,password} = req.body;
-
-    const validEmail = validator.isEmail(emailId);
-    if(!validEmail){
-        throw new Error('Invalid  credentials');
-    }
-
-    const person = await User.findOne({emailId:emailId});
-    if(!person){
-        throw new Error('Invalid  credentials');
-    }
-
-    const match = await bcrypt.compare(password,person.password);
-    if(!match){
-        throw new Error('Invalid  credentials');
-    }
-
-    const token = jwt.sign({_id:person._id,emailId:person.emailId,userType:person.userType},process.env.SECRET_KEY,{expiresIn:3600});
-
-    const reply = {
-        _id:person._id,
-        firstName:person.firstName,
-        emailId:person.emailId,
-        role:person.userType
-    }
-
-    res.cookie('token',token,{maxAge:1000*3600});
-    res.status(200).json({
-        user:reply,
-        message:'User loggedin successfully'
-    })
-
-}
-catch(err){
-    res.status(401).json({
-        user: null,
-        message: err.message
-    });
-}
-
-}
-
-const logoutUser = async(req,res)=>{
-try{
-    const {token} = req.cookies;
-    const payload = jwt.decode(token);
-
-    await redisClient.set(`token:${token}`,'blocked');
-    await redisClient.expireAt(`token:${token}`,payload.exp);
-    
-    res.cookie('token',null,{maxAge:0});
-    res.status(200).send('User logged out succesfully');
-}
-catch(err){
-    res.status(400).send('Error: '+err.message);
-}
-
-}
-
-const fetchProfile = async(req,res)=>{
-
-    const { _id,firstName,lastName,emailId,userType,problemsSolved,createdAt } = req.result;
-    const userProfile = {_id,firstName,lastName,emailId,userType,problemsSolved,createdAt};
-
-    res.status(200).send(userProfile);
-
-}
-
-const registerAdmin = async(req,res)=>{
-try{
-    const mandatoryFields = ['firstName','emailId','password'];
-
-    const isAllowed = mandatoryFields.every((field)=>Object.keys(req.body).includes(field));
-    if(!isAllowed){
-        throw new Error("Some fields are missing");
-    }
-
-    validate(req.body);
-
-    const { firstName,lastName,emailId,password } = req.body;
-
-    const passHash = await bcrypt.hash(password,10);
-
-    await User.create({
-        firstName,
-        lastName,
-        emailId,
-        password:passHash,
-        userType:'admin',
-    });
-
-    res.status(201).send("Admin registered successfully");
-}
-catch(err){
-    res.status(400).send('Error: '+err.message);
-}
-
-}
-
-const deleteUser = async(req,res)=>{
-try{
-    const userId = req.result._id;
-    await User.findOneAndDelete({ _id:userId });
-
-    res.status(200).send('User deleted successfully');
-
-}
-catch(err){
-    res.status(500).send('Error: '+err);
-}
-
-}
-
-const checkAuth = async(req,res)=>{
-    const reply = {
-        _id:req.result._id,
-        firstName:req.result.firstName,
-        emailId:req.result.emailId,
-        role:req.result.userType
-    }
-    res.status(200).json({
-        user:reply,
-        message:'User is authenticated'
-    })
-}
-
-module.exports = {registerUser,loginUser,logoutUser,registerAdmin,deleteUser,fetchProfile,checkAuth};
+module.exports = { registerUser, loginUser, logoutUser, registerAdmin, deleteUser, fetchProfile, checkAuth };

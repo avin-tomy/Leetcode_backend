@@ -1,7 +1,7 @@
 {
-    "tittle":"Add Two Numbers",
+    "title":"Add Two Numbers",
     "difficulty":"easy",
-    "discription":"Write a function to add and return the sum of two given numbers as input.",
+    "description":"Write a function to add and return the sum of two given numbers as input.",
     "visibleTestCases":[{
         "input":"2 4",
         "output":"6"

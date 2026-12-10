@@ -1,190 +1,197 @@
 const Problem = require('../models/problem');
 const Submission = require('../models/submission');
-const { getLanguageId,submitBatch,getBatchResult } = require('../utils/userProblemUtils');
+const User = require('../models/user');
+const { getLanguageId, submitBatch, getBatchResult } = require('../utils/userProblemUtils');
+const redisClient = require('../config/redis');
 
-const submitProblem = async(req,res)=>{
-try{
-    const userId = req.result._id;
+const SUPPORTED_LANGUAGES = ['cpp', 'java', 'javascript'];
 
-    const problemId = req.params.id;
-    if(!problemId){
-        res.status(400).send('Problem Id is missing');
-        return;
-    }
+const buildTestCases = (testCases, languageId, sourceCode) => testCases.map((tc) => ({
+    language_id: languageId,
+    source_code: sourceCode,
+    stdin: tc.input,
+    expected_output: tc.output,
+}));
 
-    const {code,language} = req.body;
-    if(!code || !language){
-        res.status(400).send('Some fields are missing');
-        return;
-    }
-
-    const problem = await Problem.findById(problemId);
-    if(!problem){
-        res.status(400).send('Problem not found');
-        return;
-    }
-
-
-    const submissionResult = await Submission.create({
-        userId,
-        problemId,
-        code,
-        language,
-        status:'pending',
-        totalTestCases:problem.hiddenTestCases.length,
-    });
-
-    const language_id = getLanguageId(language);
-    const submissions = [];
-    
-    problem.hiddenTestCases.forEach((obj)=>{
-        const {input,output} = obj;
-        const batchItem = {
-            language_id:language_id,
-            source_code:code,
-            stdin:input,
-            expected_output:output,
-        }
-        submissions.push(batchItem);
-    })
-    
-    const batchTokens = await submitBatch(submissions);
-    
-    const tokens = batchTokens.map((obj)=>obj.token);
-
-    const batchResult = await getBatchResult(tokens);
-
+const summarizeResults = (batchResult) => {
     let testCasesPassed = 0;
     let runtime = 0;
     let memory = 0;
-    submissionResult.errorMessage = 'No error';
-    submissionResult.status = 'accepted';
+    let status = 'accepted';
+    let errorMessage = '';
 
-    for(const obj of batchResult){
-        if(obj.status_id==3){
+    for (const result of batchResult) {
+        if (result.status_id === 3) {
             testCasesPassed++;
-            runtime = runtime + parseFloat(obj.time);
-            memory = Math.max(memory,obj.memory);
-        }
-        else if(obj.status_id==4 || obj.status_id==5){
-            submissionResult.status = 'wrong';
-            submissionResult.errorMessage = obj.status.description;
-        }
-        else{
-            submissionResult.status = 'error';
-            submissionResult.errorMessage = obj.status.description;
+            runtime += parseFloat(result.time || 0);
+            memory = Math.max(memory, Number(result.memory || 0));
+        } else if (result.status_id === 4) {
+            status = 'wrong';
+            errorMessage = result.stderr || result.compile_output || result.message || result.status?.description || 'Wrong answer';
+        } else if (result.status_id === 5) {
+            status = 'error';
+            errorMessage = result.compile_output || result.stderr || result.message || result.status?.description || 'Time limit exceeded';
+        } else if (result.status_id === 6) {
+            status = 'error';
+            errorMessage = result.compile_output || result.stderr || result.message || 'Compilation error';
+        } else {
+            status = 'error';
+            errorMessage = result.stderr || result.compile_output || result.message || result.status?.description || 'Runtime error';
         }
     }
 
-    submissionResult.testCasesPassed = testCasesPassed;
-    submissionResult.runtime = runtime;
-    submissionResult.memory = memory;
+    // Round runtime to 3 decimals for display consistency
+    runtime = Number(runtime.toFixed(3));
 
-    await submissionResult.save();
+    return { testCasesPassed, runtime, memory, status, errorMessage: errorMessage || 'No error' };
+};
 
-    const alreadySolved = req.result.problemsSolved.includes(problemId);
-    if(!alreadySolved){
-        req.result.problemsSolved.push(problemId);
-    }
+const submitProblem = async (req, res) => {
+    try {
+        const userId = req.result._id;
+        const problemId = req.params.id;
 
-    await req.result.save();
-
-    const accepted = (submissionResult.status === 'accepted');
-
-    res.status(201).json({
-        accepted,
-        totalTestCases: submissionResult.totalTestCases,
-        passedTestCases: testCasesPassed,
-        runtime,
-        memory,
-        error: submissionResult.errorMessage
-    });
-
-}
-catch(err){
-    res.status(500).send('Error: '+err);
-}
-
-}
-
-const runProblem = async(req,res)=>{
-try{
-    const userId = req.result._id;
-
-    const problemId = req.params.id;
-    if(!problemId){
-        res.status(400).send('Problem Id is missing');
-        return;
-    }
-
-    const {code,language} = req.body;
-    if(!code || !language){
-        res.status(400).send('Some fields are missing');
-        return;
-    }
-
-    const problem = await Problem.findById(problemId);
-    if(!problem){
-        res.status(400).send('Problem not found');
-        return;
-    }
-
-    const language_id = getLanguageId(language);
-    const submissions = [];
-    
-    problem.visibleTestCases.forEach((obj)=>{
-        const {input,output} = obj;
-        const batchItem = {
-            language_id:language_id,
-            source_code:code,
-            stdin:input,
-            expected_output:output,
+        if (!problemId) {
+            return res.status(400).json({ message: 'Problem Id is missing' });
         }
-        submissions.push(batchItem);
-    })
-    
-    const batchTokens = await submitBatch(submissions);
-    
-    const tokens = batchTokens.map((obj)=>obj.token);
 
-    const batchResult = await getBatchResult(tokens);
-
-    let testCasesPassed = 0;
-    let runtime = 0;
-    let memory = 0;
-    let status = true;
-    let errorMessage = null;
-
-    for(const obj of batchResult){
-        if(obj.status_id==3){
-           testCasesPassed++;
-           runtime = runtime+parseFloat(obj.time);
-           memory = Math.max(memory,obj.memory);
+        const { code, language } = req.body;
+        if (!code || !language) {
+            return res.status(400).json({ message: 'Code and language are required' });
         }
-        else{
-            if(obj.status_id==4){
-                status = false;
-                errorMessage = obj.stderr;
+        if (!SUPPORTED_LANGUAGES.includes(String(language).toLowerCase())) {
+            return res.status(400).json({ message: 'Unsupported language' });
+        }
+
+        const problem = await Problem.findById(problemId).select('hiddenTestCases');
+        if (!problem) {
+            return res.status(404).json({ message: 'Problem not found' });
+        }
+        if (!problem.hiddenTestCases || problem.hiddenTestCases.length === 0) {
+            return res.status(400).json({ message: 'Problem has no hidden test cases configured' });
+        }
+
+        const submissionResult = await Submission.create({
+            userId,
+            problemId,
+            code,
+            language: String(language).toLowerCase(),
+            status: 'pending',
+            totalTestCases: problem.hiddenTestCases.length,
+        });
+
+        const languageId = getLanguageId(language);
+        const submissions = buildTestCases(problem.hiddenTestCases, languageId, code);
+        const batchTokens = await submitBatch(submissions);
+        const tokens = batchTokens.map((obj) => obj.token);
+        const batchResult = await getBatchResult(tokens);
+
+        const summary = summarizeResults(batchResult);
+        submissionResult.status = summary.status;
+        submissionResult.testCasesPassed = summary.testCasesPassed;
+        submissionResult.runtime = summary.runtime;
+        submissionResult.memory = summary.memory;
+        submissionResult.errorMessage = summary.errorMessage;
+        await submissionResult.save();
+
+        const accepted = submissionResult.status === 'accepted';
+        if (accepted) {
+            const alreadySolved = (req.result.problemsSolved || []).some((id) => id.toString() === problemId.toString());
+            if (!alreadySolved) {
+                await User.findByIdAndUpdate(userId, { $addToSet: { problemsSolved: problemId } });
+                req.result.problemsSolved.push(problemId);
             }
-            else{
-                status = false
-                errorMessage = obj.stderr;
+            try {
+                await redisClient.del(`cache:user:${userId}:solved`);
+            } catch (cacheErr) {
+                console.error('Solved cache invalidation error:', cacheErr.message);
             }
         }
+
+        return res.status(201).json({
+            accepted,
+            totalTestCases: submissionResult.totalTestCases,
+            passedTestCases: submissionResult.testCasesPassed,
+            runtime: submissionResult.runtime,
+            memory: submissionResult.memory,
+            error: submissionResult.errorMessage,
+            status: submissionResult.status,
+        });
+    } catch (err) {
+        console.error('Submit problem error:', err.message);
+        return res.status(500).json({ message: err.message || 'Failed to submit code' });
     }
+};
 
-    res.status(200).json({
-        success:status,
-        testCases: batchResult,
-        runtime,
-        memory
-    });
+const runProblem = async (req, res) => {
+    try {
+        const problemId = req.params.id;
+        if (!problemId) {
+            return res.status(400).json({ message: 'Problem Id is missing' });
+        }
 
-}
-catch(err){
-    res.status(500).send('Error: '+err);
-}
+        const { code, language } = req.body;
+        if (!code || !language) {
+            return res.status(400).json({ message: 'Code and language are required' });
+        }
+        if (!SUPPORTED_LANGUAGES.includes(String(language).toLowerCase())) {
+            return res.status(400).json({ message: 'Unsupported language' });
+        }
 
-}
+        const problem = await Problem.findById(problemId).select('visibleTestCases');
+        if (!problem) {
+            return res.status(404).json({ message: 'Problem not found' });
+        }
+        if (!problem.visibleTestCases || problem.visibleTestCases.length === 0) {
+            return res.status(400).json({ message: 'Problem has no visible test cases configured' });
+        }
 
-module.exports = { submitProblem,runProblem };
+        const languageId = getLanguageId(language);
+        const submissions = buildTestCases(problem.visibleTestCases, languageId, code);
+        const batchTokens = await submitBatch(submissions);
+        const tokens = batchTokens.map((obj) => obj.token);
+        const batchResult = await getBatchResult(tokens);
+
+        let runtime = 0;
+        let memory = 0;
+        let success = true;
+        let errorMessage = null;
+
+        const testCases = batchResult.map((result, idx) => {
+            const passed = result.status_id === 3;
+            if (passed) {
+                runtime += parseFloat(result.time || 0);
+                memory = Math.max(memory, Number(result.memory || 0));
+            } else {
+                success = false;
+                if (!errorMessage) {
+                    errorMessage = result.compile_output || result.stderr || result.message || result.status?.description || 'Test case failed';
+                }
+            }
+            return {
+                stdin: problem.visibleTestCases[idx]?.input,
+                expected_output: problem.visibleTestCases[idx]?.output,
+                stdout: result.stdout || '',
+                status_id: result.status_id,
+                status: result.status?.description || '',
+                compile_output: result.compile_output || null,
+                stderr: result.stderr || null,
+                time: result.time || null,
+                memory: result.memory || null,
+            };
+        });
+
+        return res.status(200).json({
+            success,
+            testCases,
+            runtime: Number(runtime.toFixed(3)),
+            memory,
+            error: errorMessage,
+        });
+    } catch (err) {
+        console.error('Run problem error:', err.message);
+        return res.status(500).json({ message: err.message || 'Failed to run code' });
+    }
+};
+
+module.exports = { submitProblem, runProblem };

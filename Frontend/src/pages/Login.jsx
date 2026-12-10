@@ -1,10 +1,10 @@
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDispatch,useSelector } from 'react-redux';
-import { useNavigate,NavLink } from 'react-router';
-import { useState,useEffect } from 'react';
-import { loginUser } from '../authSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, NavLink } from 'react-router';
+import { useState, useEffect } from 'react';
+import { loginUser, clearAuthError } from '../authSlice';
 
 const loginSchema = z.object({
   emailId: z.string().email("Invalid Email"),
@@ -12,19 +12,22 @@ const loginSchema = z.object({
 });
 
 function Login() {
-
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { isAuthenticated,loading,error } = useSelector((state) => state.auth);
+  const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
 
-  const { register,handleSubmit,formState: { errors } } = useForm({resolver: zodResolver(loginSchema)});
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(loginSchema) });
 
   useEffect(() => {
-      if (isAuthenticated) {
-        navigate('/');
-      }
-    }, [isAuthenticated, navigate]);
+    dispatch(clearAuthError());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/');
+    }
+  }, [isAuthenticated, navigate]);
 
   const onSubmit = (data) => {
     dispatch(loginUser(data));
@@ -32,9 +35,9 @@ function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-base-200">
-      <div className="card w-96 bg-base-100 shadow-xl"> 
+      <div className="card w-96 bg-base-100 shadow-xl">
         <div className="card-body">
-          <h2 className="card-title justify-center text-3xl mb-6">Leetcode</h2>
+          <h2 className="card-title justify-center text-3xl mb-6">CodeLab</h2>
           {error && (
             <div className="alert alert-error mb-4">
               <span>{error}</span>
@@ -91,7 +94,7 @@ function Login() {
             </div>
 
             <div className="form-control mt-8 flex justify-center">
-              <button 
+              <button
                 type="submit"
                 className={`btn btn-primary ${loading ? 'loading' : ''}`}
                 disabled={loading}
@@ -103,7 +106,7 @@ function Login() {
 
           <div className="text-center mt-6">
             <span className="text-sm">
-              Don't have an account?{' '}
+              Don&apos;t have an account?{' '}
               <NavLink to="/signup" className="link link-primary">
                 Sign Up
               </NavLink>

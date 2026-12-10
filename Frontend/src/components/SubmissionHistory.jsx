@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
-import axiosClient from '../utils/axios'
+import { useState, useEffect } from 'react';
+import axiosClient from '../utils/axios';
 
-function SubmissionHistory ({ problemId })  {
+function SubmissionHistory({ problemId }) {
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -12,10 +12,10 @@ function SubmissionHistory ({ problemId })  {
       try {
         setLoading(true);
         const response = await axiosClient.get(`/userProblem/fetchSubmission/${problemId}`);
-        setSubmissions(response.data);
+        setSubmissions(Array.isArray(response.data) ? response.data : []);
         setError(null);
       } catch (err) {
-        setError('Failed to fetch submission history');
+        setError(err.response?.data?.message || 'Failed to fetch submission history');
         console.error(err);
       } finally {
         setLoading(false);
@@ -36,45 +36,38 @@ function SubmissionHistory ({ problemId })  {
   };
 
   const formatMemory = (memory) => {
+    if (!memory) return '0 kB';
     if (memory < 1024) return `${memory} kB`;
     return `${(memory / 1024).toFixed(2)} MB`;
   };
 
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleString();
-  };
+  const formatDate = (dateString) => new Date(dateString).toLocaleString();
 
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
         <span className="loading loading-spinner loading-lg"></span>
       </div>
-    )
+    );
   }
 
   if (error) {
     return (
       <div className="alert alert-error shadow-lg my-4">
         <div>
-          <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
           <span>{error}</span>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <div className="container mx-auto p-4">
       <h2 className="text-2xl font-bold mb-6 text-center">Submission History</h2>
-      
+
       {submissions.length === 0 ? (
         <div className="alert alert-info shadow-lg">
           <div>
-            <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
             <span>No submissions found for this problem</span>
           </div>
         </div>
@@ -101,15 +94,15 @@ function SubmissionHistory ({ problemId })  {
                     <td className="font-mono">{sub.language}</td>
                     <td>
                       <span className={`badge ${getStatusColor(sub.status)}`}>
-                        {sub.status.charAt(0).toUpperCase() + sub.status.slice(1)}
+                        {sub.status?.charAt(0).toUpperCase() + sub.status?.slice(1)}
                       </span>
                     </td>
-                    <td className="font-mono">{sub.runtime}sec</td>
+                    <td className="font-mono">{sub.runtime} sec</td>
                     <td className="font-mono">{formatMemory(sub.memory)}</td>
                     <td className="font-mono">{sub.testCasesPassed}/{sub.totalTestCases}</td>
                     <td>{formatDate(sub.createdAt)}</td>
                     <td>
-                      <button 
+                      <button
                         className="btn btn-s btn-outline"
                         onClick={() => setSelectedSubmission(sub)}
                       >
@@ -128,48 +121,40 @@ function SubmissionHistory ({ problemId })  {
         </>
       )}
 
-      {/* Code View Modal */}
       {selectedSubmission && (
         <div className="modal modal-open">
           <div className="modal-box w-11/12 max-w-5xl">
             <h3 className="font-bold text-lg mb-4">
               Submission Details: {selectedSubmission.language}
             </h3>
-            
+
             <div className="mb-4">
               <div className="flex flex-wrap gap-2 mb-2">
                 <span className={`badge ${getStatusColor(selectedSubmission.status)}`}>
                   {selectedSubmission.status}
                 </span>
-                <span className="badge badge-outline">
-                  Runtime: {selectedSubmission.runtime}s
-                </span>
-                <span className="badge badge-outline">
-                  Memory: {formatMemory(selectedSubmission.memory)}
-                </span>
+                <span className="badge badge-outline">Runtime: {selectedSubmission.runtime}s</span>
+                <span className="badge badge-outline">Memory: {formatMemory(selectedSubmission.memory)}</span>
                 <span className="badge badge-outline">
                   Passed: {selectedSubmission.testCasesPassed}/{selectedSubmission.totalTestCases}
                 </span>
               </div>
-              
-              {selectedSubmission.errorMessage && (
+
+              {selectedSubmission.errorMessage && selectedSubmission.errorMessage !== 'No error' && (
                 <div className="alert alert-error mt-2">
                   <div>
-                    <span>{selectedSubmission.errorMessage}</span>
+                    <span className="whitespace-pre-wrap">{selectedSubmission.errorMessage}</span>
                   </div>
                 </div>
               )}
             </div>
-            
+
             <pre className="p-4 bg-gray-900 text-gray-100 rounded overflow-x-auto">
               <code>{selectedSubmission.code}</code>
             </pre>
-            
+
             <div className="modal-action">
-              <button 
-                className="btn"
-                onClick={() => setSelectedSubmission(null)}
-              >
+              <button className="btn" onClick={() => setSelectedSubmission(null)}>
                 Close
               </button>
             </div>
@@ -177,7 +162,7 @@ function SubmissionHistory ({ problemId })  {
         </div>
       )}
     </div>
-  )
+  );
 }
 
-export default SubmissionHistory
+export default SubmissionHistory;

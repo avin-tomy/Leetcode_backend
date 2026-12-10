@@ -2,77 +2,66 @@ const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
 const problemSchema = new Schema({
-    tittle:{
-        type:String,
-        required:true,
+    title: {
+        type: String,
+        required: true,
+        trim: true,
     },
-    difficulty:{
-        type:String,
-        required:true,
-        enum:['easy','medium','hard'],
+    // Backward-compat for older documents/clients that used "tittle"
+    tittle: {
+        type: String,
+        trim: true,
     },
-    description:{
-        type:String,
-        required:true,
+    difficulty: {
+        type: String,
+        required: true,
+        enum: ['easy', 'medium', 'hard'],
     },
-    visibleTestCases:[{
-        input:{
-            type:String,
-            required:true,
-        },
-        output:{
-            type:String,
-            required:true,
-        },
-        explanation:{
-            type:String,
-        },
+    description: {
+        type: String,
+        required: true,
+    },
+    visibleTestCases: [{
+        input: { type: String, required: true },
+        output: { type: String, required: true },
+        explanation: { type: String, default: '' },
     }],
-    hiddenTestCases:[{
-        input:{
-            type:String,
-            required:true,
-        },
-        output:{
-            type:String,
-            required:true,
-        },
+    hiddenTestCases: [{
+        input: { type: String, required: true },
+        output: { type: String, required: true },
     }],
-    topic:{
-        type:String,
-        required:true,
-        enum:['array','linkedList','graph','dp'],
+    topic: {
+        type: String,
+        required: true,
+        enum: ['array', 'linkedList', 'graph', 'dp'],
     },
-    initialCode:[{
-        language:{
-            type:String,
-            required:true,
-        },
-        templateCode:{
-            type:String,
-            required:true,
-        },
+    initialCode: [{
+        language: { type: String, required: true, enum: ['cpp', 'java', 'javascript'] },
+        templateCode: { type: String, required: true },
     }],
-    referenceSolution:[{
-        language:{
-            type:String,
-            required:true,
-        },
-        completeCode:{
-            type:String,
-            required:true,
-        },
+    referenceSolution: [{
+        language: { type: String, required: true, enum: ['cpp', 'java', 'javascript'] },
+        completeCode: { type: String, required: true },
     }],
-    problemCreator:{
-        type:Schema.Types.ObjectId,
-        ref:'user',
-        required:true,
+    problemCreator: {
+        type: Schema.Types.ObjectId,
+        ref: 'user',
+        required: true,
     },
-},{
-    timestamps:true,
+}, {
+    timestamps: true,
 });
 
-const Problem = mongoose.model('problem',problemSchema);
+// Ensure title is populated even if legacy "tittle" is provided
+problemSchema.pre('validate', function () {
+    if (!this.title && this.tittle) {
+        this.title = this.tittle;
+    }
+    if (!this.tittle && this.title) {
+        this.tittle = this.title;
+    }
+});
+
+const Problem = mongoose.model('problem', problemSchema);
 
 module.exports = Problem;
-

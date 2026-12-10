@@ -1,10 +1,10 @@
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useDispatch,useSelector } from 'react-redux';
-import { useNavigate,NavLink } from 'react-router';
-import { useState,useEffect } from 'react';
-import { registerUser } from '../authSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, NavLink } from 'react-router';
+import { useState, useEffect } from 'react';
+import { registerUser, clearAuthError } from '../authSlice';
 
 const signupSchema = z.object({
   firstName: z.string().min(3, "Minimum character should be 3"),
@@ -13,19 +13,22 @@ const signupSchema = z.object({
 });
 
 function Signup() {
-
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { isAuthenticated,loading,error } = useSelector((state) => state.auth);
+  const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
 
-  const { register,handleSubmit,formState: { errors } } = useForm({resolver: zodResolver(signupSchema)});
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(signupSchema) });
 
-  useEffect(()=>{
-    if(isAuthenticated){
+  useEffect(() => {
+    dispatch(clearAuthError());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
       navigate('/');
     }
-  },[isAuthenticated, navigate])
+  }, [isAuthenticated, navigate]);
 
   const onSubmit = (data) => {
     dispatch(registerUser(data));
@@ -35,7 +38,7 @@ function Signup() {
     <div className="min-h-screen flex items-center justify-center p-4 bg-base-200">
       <div className="card w-96 bg-base-100 shadow-xl">
         <div className="card-body">
-          <h2 className="card-title justify-center text-3xl mb-6">Leetcode</h2>
+          <h2 className="card-title justify-center text-3xl mb-6">CodeLab</h2>
           {error && (
             <div className="alert alert-error mb-4">
               <span>{error}</span>
@@ -107,7 +110,7 @@ function Signup() {
             </div>
 
             <div className="form-control mt-8 flex justify-center">
-              <button 
+              <button
                 type="submit"
                 className={`btn btn-primary ${loading ? 'loading' : ''}`}
                 disabled={loading}
@@ -124,7 +127,7 @@ function Signup() {
                 Login
               </NavLink>
             </span>
-          </div>     
+          </div>
         </div>
       </div>
     </div>
