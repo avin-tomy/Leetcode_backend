@@ -43,14 +43,14 @@ function AuthLayout({ title, subtitle, footer, children }) {
     <div className="relative grid min-h-dvh bg-base-100 lg:grid-cols-2">
       <ThemeToggle className="absolute right-4 top-4 z-10" />
 
-      <aside className="relative hidden flex-col justify-between gap-14 overflow-hidden border-r border-base-300 bg-base-200 p-12 lg:flex">
+      <aside className="relative hidden flex-col overflow-hidden border-r border-base-300 bg-base-200 p-12 lg:flex">
         <div className="bg-grid absolute inset-0 mask-radial-from-20% mask-radial-to-75%" />
         <div className="absolute -left-32 -top-32 size-96 rounded-full bg-primary/20 blur-3xl" />
         <div className="absolute -bottom-40 -right-24 size-96 rounded-full bg-secondary/15 blur-3xl" />
 
         <div className="relative"><Logo size="lg" /></div>
 
-        <div className="relative max-w-md space-y-8">
+        <div className="relative mt-12 max-w-md space-y-8">
           <h1 className="text-balance text-3xl font-extrabold leading-snug tracking-tight">
             Sharpen your <span className="whitespace-nowrap">problem-solving,</span>{' '}
             <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">one problem at a time.</span>
@@ -68,7 +68,7 @@ function AuthLayout({ title, subtitle, footer, children }) {
           </ul>
         </div>
 
-        <p className="relative text-sm text-base-content/40">© {new Date().getFullYear()} CodeLab</p>
+        <p className="relative mt-auto pt-12 text-sm text-base-content/40">© {new Date().getFullYear()} CodeLab</p>
       </aside>
 
       <main className="flex items-center justify-center px-6 py-16 sm:px-12">
