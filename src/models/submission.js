@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
+const { SUPPORTED_LANGUAGES } = require('../config/languages');
 
 const submissionSchema = new Schema({
     userId: {
@@ -19,7 +20,7 @@ const submissionSchema = new Schema({
     language: {
         type: String,
         required: true,
-        enum: ['cpp', 'java', 'javascript'],
+        enum: SUPPORTED_LANGUAGES,
     },
     status: {
         type: String,

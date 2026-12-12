@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
+const { SUPPORTED_LANGUAGES } = require('../config/languages');
 
 const problemSchema = new Schema({
     title: {
@@ -36,11 +37,11 @@ const problemSchema = new Schema({
         enum: ['array', 'linkedList', 'graph', 'dp'],
     },
     initialCode: [{
-        language: { type: String, required: true, enum: ['cpp', 'java', 'javascript'] },
+        language: { type: String, required: true, enum: SUPPORTED_LANGUAGES },
         templateCode: { type: String, required: true },
     }],
     referenceSolution: [{
-        language: { type: String, required: true, enum: ['cpp', 'java', 'javascript'] },
+        language: { type: String, required: true, enum: SUPPORTED_LANGUAGES },
         completeCode: { type: String, required: true },
     }],
     problemCreator: {

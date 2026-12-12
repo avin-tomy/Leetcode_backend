@@ -20,8 +20,8 @@ export const problemSchema = z.object({
     input: z.string().min(1, 'Input is required'),
     output: z.string().min(1, 'Output is required'),
   })).min(1, 'At least one hidden test case is required'),
-  initialCode: z.array(codeBlock('templateCode', 'Starter code is required')).length(3),
-  referenceSolution: z.array(codeBlock('completeCode', 'Reference solution is required')).length(3),
+  initialCode: z.array(codeBlock('templateCode', 'Starter code is required')).length(LANGUAGES.length),
+  referenceSolution: z.array(codeBlock('completeCode', 'Reference solution is required')).length(LANGUAGES.length),
 });
 
 export const EMPTY_PROBLEM = {

@@ -1,39 +1,26 @@
 const axios = require('axios');
 const mongoose = require('mongoose');
 const Problem = require('../models/problem');
+const { SUPPORTED_LANGUAGES } = require('../config/languages');
 
 // Caps keep a single request from running up a large model bill.
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 4000;
 const MAX_CODE_CHARS = 20000;
-const SUPPORTED_LANGUAGES = ['cpp', 'java', 'javascript'];
 
-// Both providers expose an OpenAI-compatible chat completions API, so only the
-// URL, model and headers differ. OpenRouter wins when both keys are set.
+// OpenRouter exposes an OpenAI-compatible chat completions API.
 const getProvider = () => {
-    if (process.env.OPENROUTER_API_KEY) {
-        return {
-            url: 'https://openrouter.ai/api/v1/chat/completions',
-            model: process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini',
-            headers: {
-                'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
-                'Content-Type': 'application/json',
-                'HTTP-Referer': process.env.OPENROUTER_SITE_URL || 'http://localhost:5173',
-                'X-Title': process.env.OPENROUTER_APP_NAME || 'CodeLab',
-            },
-        };
-    }
-    if (process.env.GEMINI_API_KEY) {
-        return {
-            url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-            model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-            headers: {
-                'Authorization': `Bearer ${process.env.GEMINI_API_KEY}`,
-                'Content-Type': 'application/json',
-            },
-        };
-    }
-    return null;
+    if (!process.env.OPENROUTER_API_KEY) return null;
+    return {
+        url: 'https://openrouter.ai/api/v1/chat/completions',
+        model: process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini',
+        headers: {
+            'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': process.env.OPENROUTER_SITE_URL || 'http://localhost:5173',
+            'X-Title': process.env.OPENROUTER_APP_NAME || 'CodeLab',
+        },
+    };
 };
 
 const aiChat = async (req, res) => {
@@ -49,7 +36,7 @@ const aiChat = async (req, res) => {
 
         const provider = getProvider();
         if (!provider) {
-            return res.status(500).json({ message: 'AI is not configured. Set OPENROUTER_API_KEY or GEMINI_API_KEY.' });
+            return res.status(500).json({ message: 'AI is not configured. Set OPENROUTER_API_KEY.' });
         }
 
         // Problem context comes from the database, never from the client, so users can't

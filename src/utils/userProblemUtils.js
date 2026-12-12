@@ -1,15 +1,9 @@
 const axios = require('axios');
-
-const LANGUAGE_MAP = {
-    cpp: 54,
-    'c++': 54,
-    java: 62,
-    javascript: 63,
-    js: 63,
-};
+const { JUDGE0_LANGUAGE_IDS, LANGUAGE_ALIASES } = require('../config/languages');
 
 const getLanguageId = (language) => {
-    const id = LANGUAGE_MAP[String(language || '').toLowerCase()];
+    const key = String(language || '').toLowerCase();
+    const id = JUDGE0_LANGUAGE_IDS[LANGUAGE_ALIASES[key] || key];
     if (!id) {
         throw new Error(`Unsupported language: ${language}`);
     }

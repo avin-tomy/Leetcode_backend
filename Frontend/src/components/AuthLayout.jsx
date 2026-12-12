@@ -3,7 +3,7 @@ import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 
 const FEATURES = [
-  { icon: Code, text: 'Write and run code in C++, Java and JavaScript' },
+  { icon: Code, text: 'Write and run code in C++, Java, Python and JavaScript' },
   { icon: Bot, text: 'Get unstuck with an AI tutor that knows the problem' },
   { icon: Film, text: 'Learn the approach from video editorials' },
 ];

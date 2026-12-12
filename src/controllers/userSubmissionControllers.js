@@ -3,8 +3,7 @@ const Submission = require('../models/submission');
 const User = require('../models/user');
 const { getLanguageId, runBatch } = require('../utils/userProblemUtils');
 const redisClient = require('../config/redis');
-
-const SUPPORTED_LANGUAGES = ['cpp', 'java', 'javascript'];
+const { SUPPORTED_LANGUAGES } = require('../config/languages');
 
 const buildTestCases = (testCases, languageId, sourceCode) => testCases.map((tc) => ({
     language_id: languageId,

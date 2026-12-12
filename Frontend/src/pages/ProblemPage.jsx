@@ -7,7 +7,9 @@ import {
 } from 'lucide-react';
 import axiosClient from '../utils/axios';
 import { useTheme } from '../utils/theme';
-import { LANG_LABELS, SUBMISSION_STATUS, formatMemory, formatRuntime } from '../utils/problemMeta';
+import {
+  FALLBACK_TEMPLATES, LANGUAGES, LANG_EXTENSIONS, LANG_LABELS, SUBMISSION_STATUS, formatMemory, formatRuntime,
+} from '../utils/problemMeta';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
 import UserMenu from '../components/UserMenu';
@@ -116,10 +118,6 @@ function ProblemWorkspace({ problemId }) {
         if (cancelled) return;
         setProblem(data);
         setSolved(Array.isArray(solvedRes.data) && solvedRes.data.some((p) => p._id === problemId));
-        const langs = (data?.initialCode || []).map((c) => c.language);
-        if (langs.length > 0 && !langs.includes('javascript')) {
-          setSelectedLanguage(langs[0]);
-        }
       } catch (err) {
         if (cancelled) return;
         console.error('Error fetching problem: ', err);
@@ -138,7 +136,8 @@ function ProblemWorkspace({ problemId }) {
   }, [problemId]);
 
   const templateFor = (language) => problem?.initialCode?.find((obj) => obj.language === language)?.templateCode
-    || '// No template code found for this language';
+    || FALLBACK_TEMPLATES[language]
+    || '';
   const code = drafts[selectedLanguage] ?? templateFor(selectedLanguage);
   const hasDraft = Object.prototype.hasOwnProperty.call(drafts, selectedLanguage);
 
@@ -253,8 +252,8 @@ function ProblemWorkspace({ problemId }) {
     );
   }
 
-  const availableLanguages = (problem.initialCode?.length ? problem.initialCode.map((c) => c.language) : ['cpp', 'javascript'])
-    .filter((l) => LANG_LABELS[l]);
+  // Every supported language is offered; ones without starter code get FALLBACK_TEMPLATES.
+  const availableLanguages = LANGUAGES;
   const examples = problem.visibleTestCases || [];
   const panelClass = 'flex min-h-0 flex-col overflow-hidden rounded-box border border-base-300 bg-base-100';
   const tabClass = (active) =>
@@ -425,6 +424,11 @@ function ProblemWorkspace({ problemId }) {
             <div className="min-h-0 flex-1">
               <Editor
                 height="100%"
+                // One Monaco model per problem + language. Sharing a single model meant the new
+                // language's code was briefly checked by the old language's validator (e.g. Python
+                // flagged as broken JavaScript) and those stale error squiggles stuck around.
+                // Separate models also give each language its own undo history.
+                path={`${problemId}/solution.${LANG_EXTENSIONS[selectedLanguage]}`}
                 language={selectedLanguage}
                 value={code}
                 onChange={handleEditorChange}
