@@ -1,0 +1,49 @@
+{
+  "title": "Minimum Window Substring",
+  "difficulty": "hard",
+  "topics": [
+    "slidingWindow",
+    "string",
+    "hashTable"
+  ],
+  "order": 23,
+  "description": "Given two strings s and t, return the shortest substring of s that contains every character of t, including duplicates. If there is no such substring, return the empty string \"\".\n\nThe test cases are generated so that the answer is unique.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n• Line 2: t, a string\n\nOutput\n• The minimum window substring, or \"\" if none exists\n\nConstraints\n• 1 ≤ s.length, t.length ≤ 10^5\n• s and t consist of uppercase and lowercase English letters\n\nFollow-up: Can you find an algorithm that runs in O(m + n) time?",
+  "visibleTestCases": [
+    {
+      "input": "\"ADOBECODEBANC\"\n\"ABC\"",
+      "output": "\"BANC\"",
+      "explanation": "\"BANC\" contains A, B and C, and no shorter substring does."
+    },
+    {
+      "input": "\"a\"\n\"a\"",
+      "output": "\"a\""
+    },
+    {
+      "input": "\"a\"\n\"aa\"",
+      "output": "\"\"",
+      "explanation": "t needs two as, but s only has one."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"ab\"\n\"b\"",
+      "output": "\"b\""
+    },
+    {
+      "input": "\"aa\"\n\"aa\"",
+      "output": "\"aa\""
+    },
+    {
+      "input": "\"bba\"\n\"ab\"",
+      "output": "\"ba\""
+    },
+    {
+      "input": "\"cabwefgewcwaefgcf\"\n\"cae\"",
+      "output": "\"cwae\""
+    },
+    {
+      "input": "\"ADOBECODEBANC\"\n\"XYZ\"",
+      "output": "\"\""
+    }
+  ]
+}

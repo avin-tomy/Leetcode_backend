@@ -1,0 +1,42 @@
+{
+  "title": "Decode String",
+  "difficulty": "medium",
+  "topics": [
+    "stack",
+    "string"
+  ],
+  "order": 29,
+  "description": "Given an encoded string, return its decoded string.\n\nThe encoding rule is k[encoded_string]: the encoded_string inside the square brackets is repeated exactly k times. k is always a positive integer, the input is always valid, and encodings may be nested.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n\nOutput\n• The decoded string\n\nConstraints\n• 1 ≤ s.length ≤ 30\n• s consists of lowercase letters, digits and square brackets\n• 1 ≤ k ≤ 300\n• The decoded output length is at most 10^5",
+  "visibleTestCases": [
+    {
+      "input": "\"3[a]2[bc]\"",
+      "output": "\"aaabcbc\""
+    },
+    {
+      "input": "\"3[a2[c]]\"",
+      "output": "\"accaccacc\""
+    },
+    {
+      "input": "\"2[abc]3[cd]ef\"",
+      "output": "\"abcabccdcdcdef\""
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"abc\"",
+      "output": "\"abc\""
+    },
+    {
+      "input": "\"10[a]\"",
+      "output": "\"aaaaaaaaaa\""
+    },
+    {
+      "input": "\"2[a2[b]c]\"",
+      "output": "\"abbcabbc\""
+    },
+    {
+      "input": "\"3[z]2[2[y]pq4[2[jk]e1[f]]]ef\"",
+      "output": "\"zzzyypqjkjkefjkjkefjkjkefjkjkefyypqjkjkefjkjkefjkjkefjkjkefef\""
+    }
+  ]
+}

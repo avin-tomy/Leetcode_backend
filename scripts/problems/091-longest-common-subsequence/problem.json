@@ -1,0 +1,43 @@
+{
+  "title": "Longest Common Subsequence",
+  "difficulty": "medium",
+  "topics": [
+    "dp",
+    "string"
+  ],
+  "order": 91,
+  "description": "Given two strings text1 and text2, return the length of their longest common subsequence, or 0 if there is none.\n\nA subsequence is formed by deleting some (possibly no) characters without changing the order of the rest.\n\nInput (one JSON value per line)\n• Line 1: text1, a string\n• Line 2: text2, a string\n\nOutput\n• The length of the longest common subsequence\n\nConstraints\n• 1 ≤ text1.length, text2.length ≤ 1000\n• Both strings consist of lowercase English letters",
+  "visibleTestCases": [
+    {
+      "input": "\"abcde\"\n\"ace\"",
+      "output": "3",
+      "explanation": "The longest common subsequence is \"ace\"."
+    },
+    {
+      "input": "\"abc\"\n\"abc\"",
+      "output": "3"
+    },
+    {
+      "input": "\"abc\"\n\"def\"",
+      "output": "0"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"a\"\n\"a\"",
+      "output": "1"
+    },
+    {
+      "input": "\"bsbininm\"\n\"jmjkbkjkv\"",
+      "output": "1"
+    },
+    {
+      "input": "\"oxcpqrsvwf\"\n\"shmtulqrypy\"",
+      "output": "2"
+    },
+    {
+      "input": "\"abcba\"\n\"abcbcba\"",
+      "output": "5"
+    }
+  ]
+}

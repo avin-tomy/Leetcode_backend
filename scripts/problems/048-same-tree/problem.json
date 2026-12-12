@@ -1,0 +1,43 @@
+{
+  "title": "Same Tree",
+  "difficulty": "easy",
+  "topics": [
+    "tree",
+    "dfs",
+    "bfs"
+  ],
+  "order": 48,
+  "description": "Given the roots of two binary trees p and q, return true if they are the same: structurally identical, with equal values in corresponding nodes.\n\nInput (one JSON value per line)\n• Line 1: p, a binary tree in level order, with null for each missing child\n• Line 2: q, a binary tree in level order, with null for each missing child\n\nOutput\n• True if the trees are the same, otherwise false\n\nConstraints\n• 0 ≤ number of nodes in each tree ≤ 100\n• -10^4 ≤ Node.val ≤ 10^4",
+  "visibleTestCases": [
+    {
+      "input": "[1,2,3]\n[1,2,3]",
+      "output": "true"
+    },
+    {
+      "input": "[1,2]\n[1,null,2]",
+      "output": "false"
+    },
+    {
+      "input": "[1,2,1]\n[1,1,2]",
+      "output": "false"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[]\n[]",
+      "output": "true"
+    },
+    {
+      "input": "[1]\n[]",
+      "output": "false"
+    },
+    {
+      "input": "[5,4,8,11,null,13,4]\n[5,4,8,11,null,13,4]",
+      "output": "true"
+    },
+    {
+      "input": "[1,2]\n[1,2,3]",
+      "output": "false"
+    }
+  ]
+}

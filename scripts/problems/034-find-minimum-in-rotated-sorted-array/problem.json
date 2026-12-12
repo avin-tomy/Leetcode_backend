@@ -1,0 +1,46 @@
+{
+  "title": "Find Minimum in Rotated Sorted Array",
+  "difficulty": "medium",
+  "topics": [
+    "binarySearch",
+    "array"
+  ],
+  "order": 34,
+  "description": "An array of unique integers sorted in ascending order has been rotated between 1 and n times. For example, [0, 1, 2, 4, 5, 6, 7] might become [4, 5, 6, 7, 0, 1, 2].\n\nGiven the rotated array nums, return its minimum element. Your algorithm must run in O(log n) time.\n\nInput (one JSON value per line)\n• Line 1: nums, an array of integers\n\nOutput\n• The minimum element\n\nConstraints\n• 1 ≤ n ≤ 5000\n• -5000 ≤ nums[i] ≤ 5000\n• All values are unique",
+  "visibleTestCases": [
+    {
+      "input": "[3,4,5,1,2]",
+      "output": "1"
+    },
+    {
+      "input": "[4,5,6,7,0,1,2]",
+      "output": "0"
+    },
+    {
+      "input": "[11,13,15,17]",
+      "output": "11"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]",
+      "output": "1"
+    },
+    {
+      "input": "[2,1]",
+      "output": "1"
+    },
+    {
+      "input": "[5,1,2,3,4]",
+      "output": "1"
+    },
+    {
+      "input": "[2,3,4,5,1]",
+      "output": "1"
+    },
+    {
+      "input": "[-3,-2,-1]",
+      "output": "-3"
+    }
+  ]
+}

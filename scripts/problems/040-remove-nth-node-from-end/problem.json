@@ -1,0 +1,42 @@
+{
+  "title": "Remove Nth Node From End of List",
+  "difficulty": "medium",
+  "topics": [
+    "linkedList",
+    "twoPointers"
+  ],
+  "order": 40,
+  "description": "Given the head of a linked list, remove the n-th node from the end of the list and return its head. (n = 1 is the last node.)\n\nInput (one JSON value per line)\n• Line 1: head, a linked list, written as an array of its values from head to tail\n• Line 2: n, an integer\n\nOutput\n• The list after removing the node\n\nConstraints\n• 1 ≤ number of nodes ≤ 30\n• 0 ≤ Node.val ≤ 100\n• 1 ≤ n ≤ number of nodes\n\nFollow-up: Can you do it in one pass?",
+  "visibleTestCases": [
+    {
+      "input": "[1,2,3,4,5]\n2",
+      "output": "[1,2,3,5]"
+    },
+    {
+      "input": "[1]\n1",
+      "output": "[]"
+    },
+    {
+      "input": "[1,2]\n1",
+      "output": "[1]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1,2]\n2",
+      "output": "[2]"
+    },
+    {
+      "input": "[9,8,7,6,5,4]\n6",
+      "output": "[8,7,6,5,4]"
+    },
+    {
+      "input": "[3,1,4,1]\n1",
+      "output": "[3,1,4]"
+    },
+    {
+      "input": "[1,2,3,4,5,6,7]\n4",
+      "output": "[1,2,3,5,6,7]"
+    }
+  ]
+}

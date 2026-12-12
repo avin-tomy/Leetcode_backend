@@ -1,0 +1,43 @@
+{
+  "title": "Daily Temperatures",
+  "difficulty": "medium",
+  "topics": [
+    "stack",
+    "monotonicStack",
+    "array"
+  ],
+  "order": 27,
+  "description": "Given an array of daily temperatures, return an array answer where answer[i] is the number of days you have to wait after day i to get a warmer temperature. If there is no future day that is warmer, answer[i] is 0.\n\nInput (one JSON value per line)\n• Line 1: temperatures, an array of integers\n\nOutput\n• The number of days to wait for each day\n\nConstraints\n• 1 ≤ temperatures.length ≤ 10^5\n• 30 ≤ temperatures[i] ≤ 100",
+  "visibleTestCases": [
+    {
+      "input": "[73,74,75,71,69,72,76,73]",
+      "output": "[1,1,4,2,1,1,0,0]"
+    },
+    {
+      "input": "[30,40,50,60]",
+      "output": "[1,1,1,0]"
+    },
+    {
+      "input": "[30,60,90]",
+      "output": "[1,1,0]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[50]",
+      "output": "[0]"
+    },
+    {
+      "input": "[70,60,50]",
+      "output": "[0,0,0]"
+    },
+    {
+      "input": "[55,38,53,81,61,93,97,32,43,78]",
+      "output": "[3,1,1,2,1,1,0,1,1,0]"
+    },
+    {
+      "input": "[40,40,41]",
+      "output": "[2,1,0]"
+    }
+  ]
+}

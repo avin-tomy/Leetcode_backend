@@ -1,0 +1,39 @@
+{
+  "title": "N-Queens",
+  "difficulty": "hard",
+  "topics": [
+    "backtracking",
+    "array"
+  ],
+  "order": 69,
+  "description": "The n-queens puzzle is the problem of placing n queens on an n × n chessboard so that no two queens attack each other.\n\nGiven an integer n, return all distinct solutions. Each solution is a board where \"Q\" marks a queen and \".\" an empty square. You may return the solutions in any order.\n\nInput (one JSON value per line)\n• Line 1: n, an integer\n\nOutput\n• All distinct board configurations (in any order)\n\nConstraints\n• 1 ≤ n ≤ 9",
+  "visibleTestCases": [
+    {
+      "input": "4",
+      "output": "[[\"..Q.\",\"Q...\",\"...Q\",\".Q..\"],[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"]]",
+      "explanation": "There are two distinct solutions to the 4-queens puzzle."
+    },
+    {
+      "input": "1",
+      "output": "[[\"Q\"]]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "2",
+      "output": "[]"
+    },
+    {
+      "input": "3",
+      "output": "[]"
+    },
+    {
+      "input": "5",
+      "output": "[[\"....Q\",\"..Q..\",\"Q....\",\"...Q.\",\".Q...\"],[\"....Q\",\".Q...\",\"...Q.\",\"Q....\",\"..Q..\"],[\"...Q.\",\".Q...\",\"....Q\",\"..Q..\",\"Q....\"],[\"...Q.\",\"Q....\",\"..Q..\",\"....Q\",\".Q...\"],[\"..Q..\",\"....Q\",\".Q...\",\"...Q.\",\"Q....\"],[\"..Q..\",\"Q....\",\"...Q.\",\".Q...\",\"....Q\"],[\".Q...\",\"....Q\",\"..Q..\",\"Q....\",\"...Q.\"],[\".Q...\",\"...Q.\",\"Q....\",\"..Q..\",\"....Q\"],[\"Q....\",\"...Q.\",\".Q...\",\"....Q\",\"..Q..\"],[\"Q....\",\"..Q..\",\"....Q\",\".Q...\",\"...Q.\"]]"
+    },
+    {
+      "input": "6",
+      "output": "[[\"....Q.\",\"..Q...\",\"Q.....\",\".....Q\",\"...Q..\",\".Q....\"],[\"...Q..\",\"Q.....\",\"....Q.\",\".Q....\",\".....Q\",\"..Q...\"],[\"..Q...\",\".....Q\",\".Q....\",\"....Q.\",\"Q.....\",\"...Q..\"],[\".Q....\",\"...Q..\",\".....Q\",\"Q.....\",\"..Q...\",\"....Q.\"]]"
+    }
+  ]
+}

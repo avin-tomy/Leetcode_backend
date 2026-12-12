@@ -1,0 +1,40 @@
+{
+  "title": "Climbing Stairs",
+  "difficulty": "easy",
+  "topics": [
+    "dp",
+    "math"
+  ],
+  "order": 81,
+  "description": "You are climbing a staircase that takes n steps to reach the top. Each time you can climb either 1 or 2 steps.\n\nIn how many distinct ways can you climb to the top?\n\nInput (one JSON value per line)\n• Line 1: n, an integer\n\nOutput\n• The number of distinct ways\n\nConstraints\n• 1 ≤ n ≤ 45",
+  "visibleTestCases": [
+    {
+      "input": "2",
+      "output": "2",
+      "explanation": "1 + 1, or 2."
+    },
+    {
+      "input": "3",
+      "output": "3",
+      "explanation": "1 + 1 + 1, 1 + 2, or 2 + 1."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "1",
+      "output": "1"
+    },
+    {
+      "input": "5",
+      "output": "8"
+    },
+    {
+      "input": "10",
+      "output": "89"
+    },
+    {
+      "input": "45",
+      "output": "1836311903"
+    }
+  ]
+}

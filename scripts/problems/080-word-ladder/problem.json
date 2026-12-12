@@ -1,0 +1,42 @@
+{
+  "title": "Word Ladder",
+  "difficulty": "hard",
+  "topics": [
+    "graph",
+    "bfs",
+    "hashTable",
+    "string"
+  ],
+  "order": 80,
+  "description": "A transformation sequence from beginWord to endWord is a sequence of words where each adjacent pair differs by exactly one letter, and every word after beginWord is in wordList. beginWord does not need to be in wordList.\n\nReturn the number of words in the shortest transformation sequence from beginWord to endWord, or 0 if no such sequence exists.\n\nInput (one JSON value per line)\n• Line 1: beginWord, a string\n• Line 2: endWord, a string\n• Line 3: wordList, an array of strings\n\nOutput\n• The length of the shortest sequence, or 0\n\nConstraints\n• 1 ≤ beginWord.length ≤ 10\n• endWord.length == beginWord.length\n• 1 ≤ wordList.length ≤ 5000\n• All words consist of lowercase English letters and are the same length\n• beginWord ≠ endWord, and the words in wordList are unique",
+  "visibleTestCases": [
+    {
+      "input": "\"hit\"\n\"cog\"\n[\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]",
+      "output": "5",
+      "explanation": "One shortest sequence is \"hit\" → \"hot\" → \"dot\" → \"dog\" → \"cog\"."
+    },
+    {
+      "input": "\"hit\"\n\"cog\"\n[\"hot\",\"dot\",\"dog\",\"lot\",\"log\"]",
+      "output": "0",
+      "explanation": "\"cog\" is not in the word list."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"a\"\n\"c\"\n[\"a\",\"b\",\"c\"]",
+      "output": "2"
+    },
+    {
+      "input": "\"hot\"\n\"dog\"\n[\"hot\",\"dog\"]",
+      "output": "0"
+    },
+    {
+      "input": "\"lost\"\n\"cost\"\n[\"most\",\"fist\",\"lost\",\"cost\",\"fish\"]",
+      "output": "2"
+    },
+    {
+      "input": "\"red\"\n\"tax\"\n[\"ted\",\"tex\",\"red\",\"tax\",\"tad\",\"den\",\"rex\",\"pee\"]",
+      "output": "4"
+    }
+  ]
+}

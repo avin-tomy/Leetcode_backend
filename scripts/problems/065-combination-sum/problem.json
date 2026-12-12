@@ -1,0 +1,43 @@
+{
+  "title": "Combination Sum",
+  "difficulty": "medium",
+  "topics": [
+    "backtracking",
+    "array"
+  ],
+  "order": 65,
+  "description": "Given an array of distinct integers candidates and a target integer target, return all unique combinations of candidates whose numbers sum to target.\n\nThe same number may be chosen any number of times. Two combinations are unique if the frequency of at least one number differs. Return the combinations in any order.\n\nInput (one JSON value per line)\n• Line 1: candidates, an array of integers\n• Line 2: target, an integer\n\nOutput\n• All unique combinations that sum to target (in any order)\n\nConstraints\n• 1 ≤ candidates.length ≤ 30\n• 2 ≤ candidates[i] ≤ 40\n• All values are unique\n• 1 ≤ target ≤ 40",
+  "visibleTestCases": [
+    {
+      "input": "[2,3,6,7]\n7",
+      "output": "[[2,2,3],[7]]",
+      "explanation": "2 + 2 + 3 = 7 and 7 = 7. These are the only two combinations."
+    },
+    {
+      "input": "[2,3,5]\n8",
+      "output": "[[2,2,2,2],[2,3,3],[3,5]]"
+    },
+    {
+      "input": "[2]\n1",
+      "output": "[]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]\n2",
+      "output": "[[1,1]]"
+    },
+    {
+      "input": "[8,7,4,3]\n11",
+      "output": "[[3,4,4],[3,8],[4,7]]"
+    },
+    {
+      "input": "[5,10,25]\n30",
+      "output": "[[5,5,5,5,5,5],[5,5,5,5,10],[5,5,10,10],[5,25],[10,10,10]]"
+    },
+    {
+      "input": "[7,3,2]\n18",
+      "output": "[[2,2,2,2,2,2,2,2,2],[2,2,2,2,2,2,3,3],[2,2,2,2,3,7],[2,2,2,3,3,3,3],[2,2,7,7],[2,3,3,3,7],[3,3,3,3,3,3]]"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "title": "Palindrome Linked List",
+  "difficulty": "easy",
+  "topics": [
+    "linkedList",
+    "twoPointers",
+    "stack"
+  ],
+  "order": 39,
+  "description": "Given the head of a singly linked list, return true if it reads the same forwards and backwards, or false otherwise.\n\nInput (one JSON value per line)\n• Line 1: head, a linked list, written as an array of its values from head to tail\n\nOutput\n• True if the list is a palindrome, otherwise false\n\nConstraints\n• 1 ≤ number of nodes ≤ 10^5\n• 0 ≤ Node.val ≤ 9\n\nFollow-up: Can you do it in O(n) time and O(1) space?",
+  "visibleTestCases": [
+    {
+      "input": "[1,2,2,1]",
+      "output": "true"
+    },
+    {
+      "input": "[1,2]",
+      "output": "false"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]",
+      "output": "true"
+    },
+    {
+      "input": "[1,2,1]",
+      "output": "true"
+    },
+    {
+      "input": "[1,2,3,2,2]",
+      "output": "false"
+    },
+    {
+      "input": "[3,3]",
+      "output": "true"
+    },
+    {
+      "input": "[1,0,0]",
+      "output": "false"
+    }
+  ]
+}

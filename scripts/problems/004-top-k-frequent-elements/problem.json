@@ -1,0 +1,41 @@
+{
+  "title": "Top K Frequent Elements",
+  "difficulty": "medium",
+  "topics": [
+    "hashTable",
+    "array",
+    "heap",
+    "sorting"
+  ],
+  "order": 4,
+  "description": "Given an integer array nums and an integer k, return the k most frequent elements.\n\nThe answer is guaranteed to be unique, and it may be returned in any order.\n\nInput (one JSON value per line)\n• Line 1: nums, an array of integers\n• Line 2: k, an integer\n\nOutput\n• The k most frequent elements (in any order)\n\nConstraints\n• 1 ≤ nums.length ≤ 10^5\n• -10^4 ≤ nums[i] ≤ 10^4\n• k is between 1 and the number of distinct elements\n• The answer is unique\n\nFollow-up: Can you do better than O(n log n) time?",
+  "visibleTestCases": [
+    {
+      "input": "[1,1,1,2,2,3]\n2",
+      "output": "[1,2]",
+      "explanation": "1 appears three times and 2 twice."
+    },
+    {
+      "input": "[1]\n1",
+      "output": "[1]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[4,4,4,5,5,6,6,6,6]\n2",
+      "output": "[4,6]"
+    },
+    {
+      "input": "[-1,-1,2,2,2,3]\n1",
+      "output": "[2]"
+    },
+    {
+      "input": "[1,2,3,1,2,1]\n2",
+      "output": "[1,2]"
+    },
+    {
+      "input": "[5,6,7,5,6,5,8,8,8,8]\n3",
+      "output": "[5,6,8]"
+    }
+  ]
+}

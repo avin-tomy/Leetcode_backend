@@ -1,0 +1,38 @@
+{
+  "title": "Product of Array Except Self",
+  "difficulty": "medium",
+  "topics": [
+    "array",
+    "prefixSum"
+  ],
+  "order": 5,
+  "description": "Given an integer array nums, return an array answer where answer[i] is the product of every element of nums except nums[i].\n\nYou must solve it in O(n) time without using division. Every product fits in a 32-bit integer.\n\nInput (one JSON value per line)\n• Line 1: nums, an array of integers\n\nOutput\n• The array of products\n\nConstraints\n• 2 ≤ nums.length ≤ 10^5\n• -30 ≤ nums[i] ≤ 30\n• Every prefix and suffix product fits in a 32-bit integer\n\nFollow-up: Can you solve it with O(1) extra space (the output array does not count)?",
+  "visibleTestCases": [
+    {
+      "input": "[1,2,3,4]",
+      "output": "[24,12,8,6]"
+    },
+    {
+      "input": "[-1,1,0,-3,3]",
+      "output": "[0,0,9,0,0]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[2,3]",
+      "output": "[3,2]"
+    },
+    {
+      "input": "[0,0]",
+      "output": "[0,0]"
+    },
+    {
+      "input": "[5,1,2,0,4]",
+      "output": "[0,0,0,40,0]"
+    },
+    {
+      "input": "[1,-1,1,-1,1]",
+      "output": "[1,-1,1,-1,1]"
+    }
+  ]
+}

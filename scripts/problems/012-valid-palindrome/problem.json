@@ -1,0 +1,48 @@
+{
+  "title": "Valid Palindrome",
+  "difficulty": "easy",
+  "topics": [
+    "twoPointers",
+    "string"
+  ],
+  "order": 12,
+  "description": "A phrase is a palindrome if, after converting all uppercase letters to lowercase and removing every character that is not a letter or digit, it reads the same forwards and backwards.\n\nGiven a string s, return true if it is a palindrome, or false otherwise.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n\nOutput\n• True if s is a palindrome, otherwise false\n\nConstraints\n• 1 ≤ s.length ≤ 2 × 10^5\n• s consists of printable ASCII characters",
+  "visibleTestCases": [
+    {
+      "input": "\"A man, a plan, a canal: Panama\"",
+      "output": "true",
+      "explanation": "After cleaning, the string is \"amanaplanacanalpanama\", which is a palindrome."
+    },
+    {
+      "input": "\"race a car\"",
+      "output": "false"
+    },
+    {
+      "input": "\" \"",
+      "output": "true",
+      "explanation": "After cleaning, the string is empty, which reads the same both ways."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"0P\"",
+      "output": "false"
+    },
+    {
+      "input": "\"ab_a\"",
+      "output": "true"
+    },
+    {
+      "input": "\"Madam In Eden, I'm Adam\"",
+      "output": "true"
+    },
+    {
+      "input": "\"a.\"",
+      "output": "true"
+    },
+    {
+      "input": "\".,\"",
+      "output": "true"
+    }
+  ]
+}

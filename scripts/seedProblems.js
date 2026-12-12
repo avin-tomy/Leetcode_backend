@@ -5,7 +5,7 @@
 //   npm run problems:seed -- --dry-run Show what would be created/updated, without writing.
 //   npm run problems:seed             Create problems that don't exist yet (matched by title).
 //   npm run problems:seed -- --update Also overwrite existing problems with the same title.
-//   ... --only two-sum                Limit to problem folders whose name contains "two-sum".
+//   ... --only two-sum                Limit to problem folders whose name matches this regular expression.
 //   ... --judge0                      Also verify reference solutions on Judge0 before writing
 //                                     (uses your JUDGE0_API_KEY quota: languages × test cases submissions).
 //
@@ -20,7 +20,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
 const fs = require('fs');
 const os = require('os');
-const { spawnSync } = require('child_process');
+const { spawn } = require('child_process');
 const { SUPPORTED_LANGUAGES } = require('../src/config/languages');
 const { assembleSource, validateDrivers } = require('../src/utils/codeAssembly');
 
@@ -40,7 +40,7 @@ const option = (name) => {
 const loadProblems = () => {
     const only = option('only');
     return fs.readdirSync(PROBLEMS_DIR, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory() && (!only || entry.name.includes(only)))
+        .filter((entry) => entry.isDirectory() && (!only || new RegExp(only).test(entry.name)))
         .map((entry) => entry.name)
         .sort()
         .map((slug) => {
@@ -55,8 +55,9 @@ const loadProblems = () => {
                 slug,
                 payload: {
                     title: meta.title,
+                    order: meta.order,
                     difficulty: meta.difficulty,
-                    topic: meta.topic,
+                    topics: meta.topics,
                     description: meta.description,
                     visibleTestCases: meta.visibleTestCases,
                     hiddenTestCases: meta.hiddenTestCases,
@@ -84,13 +85,28 @@ const RUNNERS = {
 // Same leniency as Judge0: ignore trailing whitespace on lines and at the end.
 const normalize = (text) => String(text).replace(/\r/g, '').split('\n').map((line) => line.trimEnd()).join('\n').trim();
 
-const prepare = (language, source) => {
+// Async process runner so many compilations/test runs can happen in parallel.
+const run = (cmd, cmdArgs, { cwd, input = '', timeout = 0 } = {}) => new Promise((resolve) => {
+    const child = spawn(cmd, cmdArgs, { cwd });
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    const timer = timeout ? setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, timeout) : null;
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    child.on('error', (error) => { clearTimeout(timer); resolve({ status: null, error, stdout, stderr }); });
+    child.on('close', (status, signal) => { clearTimeout(timer); resolve({ status, signal: timedOut ? 'timeout' : signal, stdout, stderr }); });
+    child.stdin.on('error', () => {});
+    child.stdin.end(input);
+});
+
+const prepare = async (language, source) => {
     const runner = RUNNERS[language];
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), `codelab-${language}-`));
     fs.writeFileSync(path.join(dir, runner.file), source);
     if (runner.compile) {
         const [cmd, cmdArgs] = runner.compile;
-        const result = spawnSync(cmd, cmdArgs, { cwd: dir, encoding: 'utf8' });
+        const result = await run(cmd, cmdArgs, { cwd: dir });
         if (result.error) throw new Error(`could not run ${cmd}: ${result.error.message}`);
         if (result.status !== 0) return { dir, compileError: (result.stderr || result.stdout).trim() };
     }
@@ -99,51 +115,71 @@ const prepare = (language, source) => {
 
 const execute = (language, dir, input) => {
     const [cmd, cmdArgs] = RUNNERS[language].run;
-    return spawnSync(cmd, cmdArgs, { cwd: dir, input, encoding: 'utf8', timeout: 10000 });
+    return run(cmd, cmdArgs, { cwd: dir, input, timeout: 10000 });
 };
 
-const checkLocally = (problems) => {
-    let failures = 0;
-    for (const { slug, payload } of problems) {
-        const tests = [...payload.visibleTestCases, ...payload.hiddenTestCases];
-        const line = [];
-        for (const language of SUPPORTED_LANGUAGES) {
-            const problems_ = [];
-            // Reference solution must pass every test.
-            const solution = payload.referenceSolution.find((s) => s.language === language).completeCode;
-            const built = prepare(language, assembleSource(payload.driverCode, language, solution).source);
-            if (built.compileError) {
-                problems_.push(`solution does not compile:\n${built.compileError}`);
-            } else {
-                tests.forEach((test, i) => {
-                    const result = execute(language, built.dir, test.input);
-                    if (result.status !== 0) {
-                        problems_.push(`test ${i + 1} crashed (${result.signal || `exit ${result.status}`}): ${(result.stderr || '').trim().split('\n').pop()}`);
-                    } else if (normalize(result.stdout) !== normalize(test.output)) {
-                        problems_.push(`test ${i + 1}: expected ${JSON.stringify(normalize(test.output))}, got ${JSON.stringify(normalize(result.stdout))}`);
-                    }
-                });
-            }
-            fs.rmSync(built.dir, { recursive: true, force: true });
+// Checks one problem in one language; returns a list of failure messages.
+const checkLanguage = async (payload, language) => {
+    const messages = [];
+    const tests = [...payload.visibleTestCases, ...payload.hiddenTestCases];
 
-            // Starter must compile and run cleanly (its answer is expected to be wrong).
-            const starter = payload.initialCode.find((s) => s.language === language).templateCode;
-            const starterBuilt = prepare(language, assembleSource(payload.driverCode, language, starter).source);
-            if (starterBuilt.compileError) {
-                problems_.push(`starter does not compile:\n${starterBuilt.compileError}`);
-            } else {
-                const result = execute(language, starterBuilt.dir, payload.visibleTestCases[0].input);
-                if (result.status !== 0) problems_.push(`starter crashed: ${(result.stderr || '').trim().split('\n').pop()}`);
-            }
-            fs.rmSync(starterBuilt.dir, { recursive: true, force: true });
-
-            line.push(`${language} ${problems_.length ? 'FAIL' : 'ok'}`);
-            for (const message of problems_) {
-                failures++;
-                console.log(`    ✗ ${slug} [${language}] ${message}`);
+    // Reference solution must pass every test.
+    const solution = payload.referenceSolution.find((s) => s.language === language).completeCode;
+    const built = await prepare(language, assembleSource(payload.driverCode, language, solution).source);
+    if (built.compileError) {
+        messages.push(`solution does not compile:\n${built.compileError}`);
+    } else {
+        for (let i = 0; i < tests.length; i++) {
+            const result = await execute(language, built.dir, tests[i].input);
+            if (result.status !== 0) {
+                messages.push(`test ${i + 1} crashed (${result.signal || `exit ${result.status}`}): ${(result.stderr || '').trim().split('\n').pop()}`);
+            } else if (normalize(result.stdout) !== normalize(tests[i].output)) {
+                messages.push(`test ${i + 1}: expected ${JSON.stringify(normalize(tests[i].output))}, got ${JSON.stringify(normalize(result.stdout))}`);
             }
         }
-        console.log(`${slug.padEnd(40)} ${tests.length} tests | ${line.join(' | ')}`);
+    }
+    fs.rmSync(built.dir, { recursive: true, force: true });
+
+    // Starter must compile and run cleanly (its answer is expected to be wrong).
+    const starter = payload.initialCode.find((s) => s.language === language).templateCode;
+    const starterBuilt = await prepare(language, assembleSource(payload.driverCode, language, starter).source);
+    if (starterBuilt.compileError) {
+        messages.push(`starter does not compile:\n${starterBuilt.compileError}`);
+    } else {
+        const result = await execute(language, starterBuilt.dir, payload.visibleTestCases[0].input);
+        if (result.status !== 0) messages.push(`starter crashed: ${(result.stderr || '').trim().split('\n').pop()}`);
+    }
+    fs.rmSync(starterBuilt.dir, { recursive: true, force: true });
+    return messages;
+};
+
+const checkLocally = async (problems) => {
+    // One task per (problem, language), run on a pool sized to the machine.
+    const tasks = [];
+    for (const problem of problems) for (const language of SUPPORTED_LANGUAGES) tasks.push({ problem, language });
+    const results = new Map();
+    let next = 0;
+    const worker = async () => {
+        while (next < tasks.length) {
+            const task = tasks[next++];
+            results.set(task, await checkLanguage(task.problem.payload, task.language));
+        }
+    };
+    await Promise.all(Array.from({ length: Math.max(2, os.cpus().length) }, worker));
+
+    let failures = 0;
+    for (const problem of problems) {
+        const line = [];
+        for (const language of SUPPORTED_LANGUAGES) {
+            const messages = results.get(tasks.find((t) => t.problem === problem && t.language === language));
+            line.push(`${language} ${messages.length ? 'FAIL' : 'ok'}`);
+            for (const message of messages) {
+                failures++;
+                console.log(`    ✗ ${problem.slug} [${language}] ${message}`);
+            }
+        }
+        const testCount = problem.payload.visibleTestCases.length + problem.payload.hiddenTestCases.length;
+        console.log(`${problem.slug.padEnd(52)} ${String(testCount).padStart(2)} tests | ${line.join(' | ')}`);
     }
     return failures;
 };
@@ -229,7 +265,7 @@ const main = async () => {
     const problems = loadProblems();
     if (problems.length === 0) throw new Error('No problems matched.');
     for (const { slug, payload } of problems) {
-        for (const field of ['title', 'difficulty', 'topic', 'description']) {
+        for (const field of ['title', 'difficulty', 'topics', 'description']) {
             if (!payload[field]) throw new Error(`${slug}: problem.json is missing "${field}"`);
         }
         if (!payload.visibleTestCases?.length || !payload.hiddenTestCases?.length) {
@@ -240,7 +276,7 @@ const main = async () => {
     }
 
     if (flag('check')) {
-        const failures = checkLocally(problems);
+        const failures = await checkLocally(problems);
         console.log(failures ? `\n${failures} problem(s) found.` : `\nAll ${problems.length} problems passed in ${SUPPORTED_LANGUAGES.length} languages.`);
         process.exitCode = failures ? 1 : 0;
         return;

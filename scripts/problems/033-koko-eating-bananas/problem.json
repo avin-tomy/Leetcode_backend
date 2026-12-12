@@ -1,0 +1,46 @@
+{
+  "title": "Koko Eating Bananas",
+  "difficulty": "medium",
+  "topics": [
+    "binarySearch",
+    "array"
+  ],
+  "order": 33,
+  "description": "Koko has n piles of bananas; pile i has piles[i] bananas. The guards will be back in h hours.\n\nEach hour Koko picks one pile and eats k bananas from it. If the pile has fewer than k bananas, she eats them all and waits for the next hour.\n\nReturn the minimum integer eating speed k that lets her finish every pile within h hours.\n\nInput (one JSON value per line)\n• Line 1: piles, an array of integers\n• Line 2: h, an integer\n\nOutput\n• The minimum eating speed\n\nConstraints\n• 1 ≤ piles.length ≤ 10^4\n• piles.length ≤ h ≤ 10^9\n• 1 ≤ piles[i] ≤ 10^9",
+  "visibleTestCases": [
+    {
+      "input": "[3,6,7,11]\n8",
+      "output": "4"
+    },
+    {
+      "input": "[30,11,23,4,20]\n5",
+      "output": "30"
+    },
+    {
+      "input": "[30,11,23,4,20]\n6",
+      "output": "23"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]\n1",
+      "output": "1"
+    },
+    {
+      "input": "[312884470]\n312884469",
+      "output": "2"
+    },
+    {
+      "input": "[1000000000]\n2",
+      "output": "500000000"
+    },
+    {
+      "input": "[1,1,1,999999999]\n10",
+      "output": "142857143"
+    },
+    {
+      "input": "[3,3,3]\n9",
+      "output": "1"
+    }
+  ]
+}

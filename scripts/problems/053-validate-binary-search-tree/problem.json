@@ -1,0 +1,44 @@
+{
+  "title": "Validate Binary Search Tree",
+  "difficulty": "medium",
+  "topics": [
+    "tree",
+    "binarySearchTree",
+    "dfs"
+  ],
+  "order": 53,
+  "description": "Given the root of a binary tree, determine whether it is a valid binary search tree (BST).\n\nIn a valid BST, every node's left subtree contains only values strictly less than the node's value, every right subtree contains only values strictly greater, and both subtrees are themselves BSTs.\n\nInput (one JSON value per line)\n• Line 1: root, a binary tree in level order, with null for each missing child\n\nOutput\n• True if the tree is a valid BST, otherwise false\n\nConstraints\n• 1 ≤ number of nodes ≤ 10^4\n• -2^31 ≤ Node.val ≤ 2^31 - 1",
+  "visibleTestCases": [
+    {
+      "input": "[2,1,3]",
+      "output": "true"
+    },
+    {
+      "input": "[5,1,4,null,null,3,6]",
+      "output": "false",
+      "explanation": "The root is 5 but its right child is 4."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]",
+      "output": "true"
+    },
+    {
+      "input": "[2,2,2]",
+      "output": "false"
+    },
+    {
+      "input": "[5,4,6,null,null,3,7]",
+      "output": "false"
+    },
+    {
+      "input": "[-2147483648,null,2147483647]",
+      "output": "true"
+    },
+    {
+      "input": "[10,5,15,null,null,6,20]",
+      "output": "false"
+    }
+  ]
+}

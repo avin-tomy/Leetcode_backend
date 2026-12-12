@@ -1,0 +1,45 @@
+{
+  "title": "Word Break",
+  "difficulty": "medium",
+  "topics": [
+    "dp",
+    "string",
+    "hashTable",
+    "trie"
+  ],
+  "order": 87,
+  "description": "Given a string s and a dictionary of strings wordDict, return true if s can be split into a sequence of one or more dictionary words separated by spaces.\n\nThe same dictionary word may be reused any number of times.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n• Line 2: wordDict, an array of strings\n\nOutput\n• True if s can be segmented, otherwise false\n\nConstraints\n• 1 ≤ s.length ≤ 300\n• 1 ≤ wordDict.length ≤ 1000\n• 1 ≤ wordDict[i].length ≤ 20\n• All strings consist of lowercase English letters\n• All dictionary words are unique",
+  "visibleTestCases": [
+    {
+      "input": "\"leetcode\"\n[\"leet\",\"code\"]",
+      "output": "true",
+      "explanation": "\"leetcode\" = \"leet\" + \"code\"."
+    },
+    {
+      "input": "\"applepenapple\"\n[\"apple\",\"pen\"]",
+      "output": "true"
+    },
+    {
+      "input": "\"catsandog\"\n[\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]",
+      "output": "false"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"a\"\n[\"b\"]",
+      "output": "false"
+    },
+    {
+      "input": "\"aaaaaaa\"\n[\"aaaa\",\"aaa\"]",
+      "output": "true"
+    },
+    {
+      "input": "\"cars\"\n[\"car\",\"ca\",\"rs\"]",
+      "output": "true"
+    },
+    {
+      "input": "\"goalspecial\"\n[\"go\",\"goal\",\"goals\",\"special\"]",
+      "output": "true"
+    }
+  ]
+}

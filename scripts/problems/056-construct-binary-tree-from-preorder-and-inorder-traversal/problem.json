@@ -1,0 +1,40 @@
+{
+  "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+  "difficulty": "medium",
+  "topics": [
+    "tree",
+    "array",
+    "hashTable",
+    "divideAndConquer"
+  ],
+  "order": 56,
+  "description": "Given two integer arrays preorder and inorder, the preorder and inorder traversals of the same binary tree, construct and return the tree.\n\nInput (one JSON value per line)\n• Line 1: preorder, an array of integers\n• Line 2: inorder, an array of integers\n\nOutput\n• The constructed tree\n\nConstraints\n• 1 ≤ preorder.length ≤ 3000\n• inorder.length == preorder.length\n• -3000 ≤ values ≤ 3000\n• All values are unique",
+  "visibleTestCases": [
+    {
+      "input": "[3,9,20,15,7]\n[9,3,15,20,7]",
+      "output": "[3,9,20,null,null,15,7]"
+    },
+    {
+      "input": "[-1]\n[-1]",
+      "output": "[-1]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1,2]\n[2,1]",
+      "output": "[1,2]"
+    },
+    {
+      "input": "[1,2]\n[1,2]",
+      "output": "[1,null,2]"
+    },
+    {
+      "input": "[1,2,4,5,3,6,7]\n[4,2,5,1,6,3,7]",
+      "output": "[1,2,3,4,5,6,7]"
+    },
+    {
+      "input": "[3,1,2,4]\n[1,2,3,4]",
+      "output": "[3,1,4,null,2]"
+    }
+  ]
+}

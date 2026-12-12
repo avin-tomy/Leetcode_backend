@@ -1,0 +1,46 @@
+{
+  "title": "First Missing Positive",
+  "difficulty": "hard",
+  "topics": [
+    "array",
+    "hashTable"
+  ],
+  "order": 11,
+  "description": "Given an unsorted integer array nums, return the smallest positive integer that does not appear in nums.\n\nYour algorithm must run in O(n) time and use O(1) auxiliary space.\n\nInput (one JSON value per line)\n• Line 1: nums, an array of integers\n\nOutput\n• The smallest missing positive integer\n\nConstraints\n• 1 ≤ nums.length ≤ 10^5\n• -2^31 ≤ nums[i] ≤ 2^31 - 1",
+  "visibleTestCases": [
+    {
+      "input": "[1,2,0]",
+      "output": "3"
+    },
+    {
+      "input": "[3,4,-1,1]",
+      "output": "2"
+    },
+    {
+      "input": "[7,8,9,11,12]",
+      "output": "1"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]",
+      "output": "2"
+    },
+    {
+      "input": "[2,1]",
+      "output": "3"
+    },
+    {
+      "input": "[1,1]",
+      "output": "2"
+    },
+    {
+      "input": "[2,2,2,4,1,5]",
+      "output": "3"
+    },
+    {
+      "input": "[-2147483648,2147483647]",
+      "output": "1"
+    }
+  ]
+}

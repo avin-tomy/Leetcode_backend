@@ -1,0 +1,44 @@
+{
+  "title": "Group Anagrams",
+  "difficulty": "medium",
+  "topics": [
+    "hashTable",
+    "string",
+    "sorting"
+  ],
+  "order": 3,
+  "description": "Given an array of strings strs, group the anagrams together.\n\nTwo strings are anagrams if one can be rearranged into the other. Return the groups in any order; the strings inside each group may also be in any order.\n\nInput (one JSON value per line)\n• Line 1: strs, an array of strings\n\nOutput\n• The groups of anagrams (in any order)\n\nConstraints\n• 1 ≤ strs.length ≤ 10^4\n• 0 ≤ strs[i].length ≤ 100\n• strs[i] consists of lowercase English letters",
+  "visibleTestCases": [
+    {
+      "input": "[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]",
+      "output": "[[\"ate\",\"eat\",\"tea\"],[\"bat\"],[\"nat\",\"tan\"]]",
+      "explanation": "\"eat\", \"tea\" and \"ate\" share the same letters, as do \"tan\" and \"nat\"; \"bat\" has no partner."
+    },
+    {
+      "input": "[\"\"]",
+      "output": "[[\"\"]]"
+    },
+    {
+      "input": "[\"a\"]",
+      "output": "[[\"a\"]]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[\"abc\",\"bca\",\"cab\",\"xyz\",\"zyx\",\"q\"]",
+      "output": "[[\"abc\",\"bca\",\"cab\"],[\"q\"],[\"xyz\",\"zyx\"]]"
+    },
+    {
+      "input": "[\"\",\"\"]",
+      "output": "[[\"\",\"\"]]"
+    },
+    {
+      "input": "[\"ab\",\"ba\",\"abc\",\"cba\",\"bca\",\"x\"]",
+      "output": "[[\"ab\",\"ba\"],[\"abc\",\"bca\",\"cba\"],[\"x\"]]"
+    },
+    {
+      "input": "[\"aa\",\"a\",\"aa\"]",
+      "output": "[[\"a\"],[\"aa\",\"aa\"]]"
+    }
+  ]
+}

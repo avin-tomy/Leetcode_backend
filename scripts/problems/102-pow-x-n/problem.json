@@ -1,0 +1,51 @@
+{
+  "title": "Pow(x, n)",
+  "difficulty": "medium",
+  "topics": [
+    "math",
+    "divideAndConquer"
+  ],
+  "order": 102,
+  "description": "Implement pow(x, n), which calculates x raised to the power n.\n\nYour solution should run in O(log n) time.\n\nInput (one JSON value per line)\n• Line 1: x, a decimal number\n• Line 2: n, an integer\n\nOutput\n• X raised to the power n, printed with 5 decimal places\n\nConstraints\n• -100.0 < x < 100.0\n• -2^31 ≤ n ≤ 2^31 - 1\n• n is an integer\n• Either x is not zero or n > 0\n• -10^4 ≤ x^n ≤ 10^4",
+  "visibleTestCases": [
+    {
+      "input": "2.0\n10",
+      "output": "1024.00000"
+    },
+    {
+      "input": "2.1\n3",
+      "output": "9.26100"
+    },
+    {
+      "input": "2.0\n-2",
+      "output": "0.25000",
+      "explanation": "2^-2 = 1 / 2^2 = 1 / 4 = 0.25."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "1.0\n2147483647",
+      "output": "1.00000"
+    },
+    {
+      "input": "2.0\n-2147483648",
+      "output": "0.00000"
+    },
+    {
+      "input": "-2.0\n3",
+      "output": "-8.00000"
+    },
+    {
+      "input": "0.5\n4",
+      "output": "0.06250"
+    },
+    {
+      "input": "1.00001\n123456",
+      "output": "3.43684"
+    },
+    {
+      "input": "-1.0\n-2147483648",
+      "output": "1.00000"
+    }
+  ]
+}

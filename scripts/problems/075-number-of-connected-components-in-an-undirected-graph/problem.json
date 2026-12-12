@@ -1,0 +1,40 @@
+{
+  "title": "Number of Connected Components in an Undirected Graph",
+  "difficulty": "medium",
+  "topics": [
+    "graph",
+    "unionFind",
+    "dfs",
+    "bfs"
+  ],
+  "order": 75,
+  "description": "You have a graph of n nodes labelled 0 to n - 1, and an array edges where edges[i] = [a, b] is an undirected edge between a and b.\n\nReturn the number of connected components in the graph.\n\nInput (one JSON value per line)\n• Line 1: n, an integer\n• Line 2: edges, a 2D array of integers\n\nOutput\n• The number of connected components\n\nConstraints\n• 1 ≤ n ≤ 2000\n• 0 ≤ edges.length ≤ 5000\n• 0 ≤ a, b < n\n• a ≠ b, and there are no repeated edges",
+  "visibleTestCases": [
+    {
+      "input": "5\n[[0,1],[1,2],[3,4]]",
+      "output": "2"
+    },
+    {
+      "input": "5\n[[0,1],[1,2],[2,3],[3,4]]",
+      "output": "1"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "1\n[]",
+      "output": "1"
+    },
+    {
+      "input": "4\n[]",
+      "output": "4"
+    },
+    {
+      "input": "6\n[[0,1],[2,3],[4,5],[1,2]]",
+      "output": "2"
+    },
+    {
+      "input": "4\n[[0,1],[1,2],[2,0]]",
+      "output": "2"
+    }
+  ]
+}

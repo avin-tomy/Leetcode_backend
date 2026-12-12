@@ -1,0 +1,45 @@
+{
+  "title": "Jump Game",
+  "difficulty": "medium",
+  "topics": [
+    "greedy",
+    "dp",
+    "array"
+  ],
+  "order": 95,
+  "description": "You start at the first index of an integer array nums. Each element is the maximum jump length from that position.\n\nReturn true if you can reach the last index, or false otherwise.\n\nInput (one JSON value per line)\n• Line 1: nums, an array of integers\n\nOutput\n• True if the last index is reachable, otherwise false\n\nConstraints\n• 1 ≤ nums.length ≤ 10^4\n• 0 ≤ nums[i] ≤ 10^5",
+  "visibleTestCases": [
+    {
+      "input": "[2,3,1,1,4]",
+      "output": "true",
+      "explanation": "Jump 1 step to index 1, then 3 steps to the last index."
+    },
+    {
+      "input": "[3,2,1,0,4]",
+      "output": "false",
+      "explanation": "Every path gets stuck at index 3."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[0]",
+      "output": "true"
+    },
+    {
+      "input": "[1,0,1]",
+      "output": "false"
+    },
+    {
+      "input": "[2,0,0]",
+      "output": "true"
+    },
+    {
+      "input": "[1,1,1,1]",
+      "output": "true"
+    },
+    {
+      "input": "[5,0,0,0,0,0,1]",
+      "output": "false"
+    }
+  ]
+}

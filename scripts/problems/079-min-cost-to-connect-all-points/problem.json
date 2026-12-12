@@ -1,0 +1,39 @@
+{
+  "title": "Min Cost to Connect All Points",
+  "difficulty": "medium",
+  "topics": [
+    "graph",
+    "greedy",
+    "array"
+  ],
+  "order": 79,
+  "description": "You are given an array points of integer coordinates on a 2D plane, points[i] = [xi, yi].\n\nConnecting two points costs their Manhattan distance |xi - xj| + |yi - yj|. Return the minimum cost to connect all the points so that there is exactly one simple path between every pair of points.\n\nInput (one JSON value per line)\n• Line 1: points, a 2D array of integers\n\nOutput\n• The minimum total cost\n\nConstraints\n• 1 ≤ points.length ≤ 1000\n• -10^6 ≤ xi, yi ≤ 10^6\n• All points are distinct",
+  "visibleTestCases": [
+    {
+      "input": "[[0,0],[2,2],[3,10],[5,2],[7,0]]",
+      "output": "20"
+    },
+    {
+      "input": "[[3,12],[-2,5],[-4,1]]",
+      "output": "18"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[[0,0]]",
+      "output": "0"
+    },
+    {
+      "input": "[[0,0],[1,1],[1,0],[-1,1]]",
+      "output": "4"
+    },
+    {
+      "input": "[[-1000000,-1000000],[1000000,1000000]]",
+      "output": "4000000"
+    },
+    {
+      "input": "[[2,-3],[-17,-8],[13,8],[-17,-15]]",
+      "output": "53"
+    }
+  ]
+}

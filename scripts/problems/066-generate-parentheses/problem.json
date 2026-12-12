@@ -1,0 +1,31 @@
+{
+  "title": "Generate Parentheses",
+  "difficulty": "medium",
+  "topics": [
+    "backtracking",
+    "string",
+    "dp"
+  ],
+  "order": 66,
+  "description": "Given n pairs of parentheses, generate all combinations of well-formed parentheses.\n\nInput (one JSON value per line)\n• Line 1: n, an integer\n\nOutput\n• All well-formed combinations (in any order)\n\nConstraints\n• 1 ≤ n ≤ 8",
+  "visibleTestCases": [
+    {
+      "input": "3",
+      "output": "[\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]"
+    },
+    {
+      "input": "1",
+      "output": "[\"()\"]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "2",
+      "output": "[\"(())\",\"()()\"]"
+    },
+    {
+      "input": "4",
+      "output": "[\"(((())))\",\"((()()))\",\"((())())\",\"((()))()\",\"(()(()))\",\"(()()())\",\"(()())()\",\"(())(())\",\"(())()()\",\"()((()))\",\"()(()())\",\"()(())()\",\"()()(())\",\"()()()()\"]"
+    }
+  ]
+}

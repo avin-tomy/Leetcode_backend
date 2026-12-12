@@ -1,0 +1,49 @@
+{
+  "title": "Longest Substring Without Repeating Characters",
+  "difficulty": "medium",
+  "topics": [
+    "slidingWindow",
+    "string",
+    "hashTable"
+  ],
+  "order": 20,
+  "description": "Given a string s, find the length of the longest substring that contains no repeated characters.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n\nOutput\n• The length of the longest substring without repeating characters\n\nConstraints\n• 0 ≤ s.length ≤ 5 × 10^4\n• s consists of English letters, digits, symbols and spaces",
+  "visibleTestCases": [
+    {
+      "input": "\"abcabcbb\"",
+      "output": "3",
+      "explanation": "The answer is \"abc\", with length 3."
+    },
+    {
+      "input": "\"bbbbb\"",
+      "output": "1"
+    },
+    {
+      "input": "\"pwwkew\"",
+      "output": "3",
+      "explanation": "\"wke\" has length 3. \"pwke\" is a subsequence, not a substring."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"\"",
+      "output": "0"
+    },
+    {
+      "input": "\" \"",
+      "output": "1"
+    },
+    {
+      "input": "\"dvdf\"",
+      "output": "3"
+    },
+    {
+      "input": "\"abba\"",
+      "output": "2"
+    },
+    {
+      "input": "\"tmmzuxt\"",
+      "output": "5"
+    }
+  ]
+}

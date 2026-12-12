@@ -1,0 +1,46 @@
+{
+  "title": "Longest Increasing Path in a Matrix",
+  "difficulty": "hard",
+  "topics": [
+    "dp",
+    "dfs",
+    "graph",
+    "matrix",
+    "topologicalSort"
+  ],
+  "order": 93,
+  "description": "Given an m × n integer matrix, return the length of the longest strictly increasing path in it.\n\nFrom each cell you can move left, right, up or down. You may not move diagonally or outside the matrix.\n\nInput (one JSON value per line)\n• Line 1: matrix, a 2D array of integers\n\nOutput\n• The length of the longest increasing path\n\nConstraints\n• 1 ≤ m, n ≤ 200\n• 0 ≤ matrix[i][j] ≤ 2^31 - 1",
+  "visibleTestCases": [
+    {
+      "input": "[[9,9,4],[6,6,8],[2,1,1]]",
+      "output": "4",
+      "explanation": "The longest increasing path is [1, 2, 6, 9]."
+    },
+    {
+      "input": "[[3,4,5],[3,2,6],[2,2,1]]",
+      "output": "4"
+    },
+    {
+      "input": "[[1]]",
+      "output": "1"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[[1,2]]",
+      "output": "2"
+    },
+    {
+      "input": "[[7,8,9],[9,7,6],[7,2,3]]",
+      "output": "6"
+    },
+    {
+      "input": "[[1,2,3],[6,5,4],[7,8,9]]",
+      "output": "9"
+    },
+    {
+      "input": "[[5,5],[5,5]]",
+      "output": "1"
+    }
+  ]
+}

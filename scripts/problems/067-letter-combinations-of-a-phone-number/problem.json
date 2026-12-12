@@ -1,0 +1,39 @@
+{
+  "title": "Letter Combinations of a Phone Number",
+  "difficulty": "medium",
+  "topics": [
+    "backtracking",
+    "string",
+    "hashTable"
+  ],
+  "order": 67,
+  "description": "Given a string of digits from 2 to 9, return all possible letter combinations that the number could represent on a phone keypad (2 → abc, 3 → def, 4 → ghi, 5 → jkl, 6 → mno, 7 → pqrs, 8 → tuv, 9 → wxyz).\n\nReturn the answer in any order. If the input is empty, return an empty list.\n\nInput (one JSON value per line)\n• Line 1: digits, a string\n\nOutput\n• All letter combinations (in any order)\n\nConstraints\n• 0 ≤ digits.length ≤ 4\n• digits[i] is a digit from 2 to 9",
+  "visibleTestCases": [
+    {
+      "input": "\"23\"",
+      "output": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]"
+    },
+    {
+      "input": "\"\"",
+      "output": "[]"
+    },
+    {
+      "input": "\"2\"",
+      "output": "[\"a\",\"b\",\"c\"]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"79\"",
+      "output": "[\"pw\",\"px\",\"py\",\"pz\",\"qw\",\"qx\",\"qy\",\"qz\",\"rw\",\"rx\",\"ry\",\"rz\",\"sw\",\"sx\",\"sy\",\"sz\"]"
+    },
+    {
+      "input": "\"234\"",
+      "output": "[\"adg\",\"adh\",\"adi\",\"aeg\",\"aeh\",\"aei\",\"afg\",\"afh\",\"afi\",\"bdg\",\"bdh\",\"bdi\",\"beg\",\"beh\",\"bei\",\"bfg\",\"bfh\",\"bfi\",\"cdg\",\"cdh\",\"cdi\",\"ceg\",\"ceh\",\"cei\",\"cfg\",\"cfh\",\"cfi\"]"
+    },
+    {
+      "input": "\"9\"",
+      "output": "[\"w\",\"x\",\"y\",\"z\"]"
+    }
+  ]
+}

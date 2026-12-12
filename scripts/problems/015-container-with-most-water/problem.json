@@ -1,0 +1,44 @@
+{
+  "title": "Container With Most Water",
+  "difficulty": "medium",
+  "topics": [
+    "twoPointers",
+    "array",
+    "greedy"
+  ],
+  "order": 15,
+  "description": "You are given an integer array height of length n. There are n vertical lines; line i goes from (i, 0) to (i, height[i]).\n\nChoose two lines that, together with the x-axis, form a container holding the most water. Return the maximum amount of water the container can store. The container cannot be tilted.\n\nInput (one JSON value per line)\n• Line 1: height, an array of integers\n\nOutput\n• The maximum amount of water\n\nConstraints\n• 2 ≤ n ≤ 10^5\n• 0 ≤ height[i] ≤ 10^4",
+  "visibleTestCases": [
+    {
+      "input": "[1,8,6,2,5,4,8,3,7]",
+      "output": "49",
+      "explanation": "The lines at indices 1 and 8 hold min(8, 7) × 7 = 49 units."
+    },
+    {
+      "input": "[1,1]",
+      "output": "1"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[4,3,2,1,4]",
+      "output": "16"
+    },
+    {
+      "input": "[1,2,1]",
+      "output": "2"
+    },
+    {
+      "input": "[2,3,10,5,7,8,9]",
+      "output": "36"
+    },
+    {
+      "input": "[1,1000,1000,1]",
+      "output": "1000"
+    },
+    {
+      "input": "[0,0]",
+      "output": "0"
+    }
+  ]
+}

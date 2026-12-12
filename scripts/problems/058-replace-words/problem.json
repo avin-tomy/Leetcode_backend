@@ -1,0 +1,39 @@
+{
+  "title": "Replace Words",
+  "difficulty": "medium",
+  "topics": [
+    "trie",
+    "string",
+    "hashTable"
+  ],
+  "order": 58,
+  "description": "A root is a word that can be followed by other letters to form a longer word, called a derivative. For example, \"help\" followed by \"ful\" forms \"helpful\".\n\nGiven a dictionary of roots and a sentence of words separated by single spaces, replace every derivative in the sentence with the root forming it. If several roots can form a word, use the shortest one.\n\nReturn the sentence after the replacements.\n\nInput (one JSON value per line)\n• Line 1: dictionary, an array of strings\n• Line 2: sentence, a string\n\nOutput\n• The sentence after replacement\n\nConstraints\n• 1 ≤ dictionary.length ≤ 1000\n• 1 ≤ dictionary[i].length ≤ 100\n• 1 ≤ sentence.length ≤ 10^6\n• All words consist of lowercase English letters",
+  "visibleTestCases": [
+    {
+      "input": "[\"cat\",\"bat\",\"rat\"]\n\"the cattle was rattled by the battery\"",
+      "output": "\"the cat was rat by the bat\""
+    },
+    {
+      "input": "[\"a\",\"b\",\"c\"]\n\"aadsfasf absbs bbab cadsfafs\"",
+      "output": "\"a a b c\""
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[\"a\",\"aa\",\"aaa\"]\n\"aa aaa aaaa\"",
+      "output": "\"a a a\""
+    },
+    {
+      "input": "[\"catt\",\"cat\",\"bat\",\"rat\"]\n\"the cattle was rattled by the battery\"",
+      "output": "\"the cat was rat by the bat\""
+    },
+    {
+      "input": "[\"xyz\"]\n\"hello world\"",
+      "output": "\"hello world\""
+    },
+    {
+      "input": "[\"ab\",\"abc\"]\n\"abcd ab a\"",
+      "output": "\"ab ab a\""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Longest Repeating Character Replacement",
+  "difficulty": "medium",
+  "topics": [
+    "slidingWindow",
+    "string",
+    "hashTable"
+  ],
+  "order": 21,
+  "description": "You are given a string s of uppercase English letters and an integer k. You may change any character to any other uppercase letter, at most k times in total.\n\nReturn the length of the longest substring containing a single repeated letter that you can get after the changes.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n• Line 2: k, an integer\n\nOutput\n• The length of the longest possible repeating substring\n\nConstraints\n• 1 ≤ s.length ≤ 10^5\n• s consists of uppercase English letters\n• 0 ≤ k ≤ s.length",
+  "visibleTestCases": [
+    {
+      "input": "\"ABAB\"\n2",
+      "output": "4",
+      "explanation": "Replace both As with Bs (or both Bs with As)."
+    },
+    {
+      "input": "\"AABABBA\"\n1",
+      "output": "4",
+      "explanation": "Replace the A in the middle to get \"AABBBBA\", which contains \"BBBB\"."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"A\"\n0",
+      "output": "1"
+    },
+    {
+      "input": "\"AAAA\"\n2",
+      "output": "4"
+    },
+    {
+      "input": "\"ABCDE\"\n1",
+      "output": "2"
+    },
+    {
+      "input": "\"BAAAB\"\n2",
+      "output": "5"
+    },
+    {
+      "input": "\"ABBB\"\n2",
+      "output": "4"
+    }
+  ]
+}

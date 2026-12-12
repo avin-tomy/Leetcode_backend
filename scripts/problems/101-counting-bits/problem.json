@@ -1,0 +1,35 @@
+{
+  "title": "Counting Bits",
+  "difficulty": "easy",
+  "topics": [
+    "bitManipulation",
+    "dp"
+  ],
+  "order": 101,
+  "description": "Given an integer n, return an array ans of length n + 1 where ans[i] is the number of 1 bits in the binary representation of i.\n\nInput (one JSON value per line)\n• Line 1: n, an integer\n\nOutput\n• The number of 1 bits for every value from 0 to n\n\nConstraints\n• 0 ≤ n ≤ 10^5\n\nFollow-up: Can you do it in O(n) time, without a built-in bit-count function?",
+  "visibleTestCases": [
+    {
+      "input": "2",
+      "output": "[0,1,1]"
+    },
+    {
+      "input": "5",
+      "output": "[0,1,1,2,1,2]",
+      "explanation": "0 → 0, 1 → 1, 2 → 10, 3 → 11, 4 → 100, 5 → 101."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "0",
+      "output": "[0]"
+    },
+    {
+      "input": "1",
+      "output": "[0,1]"
+    },
+    {
+      "input": "16",
+      "output": "[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4,1]"
+    }
+  ]
+}

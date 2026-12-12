@@ -1,0 +1,48 @@
+{
+  "title": "Word Search",
+  "difficulty": "medium",
+  "topics": [
+    "backtracking",
+    "matrix",
+    "dfs"
+  ],
+  "order": 68,
+  "description": "Given an m × n grid of characters board and a string word, return true if word exists in the grid.\n\nThe word must be built from letters of sequentially adjacent cells (horizontally or vertically neighbouring). The same cell may not be used more than once.\n\nInput (one JSON value per line)\n• Line 1: board, a 2D grid of characters, each written as a one-letter string\n• Line 2: word, a string\n\nOutput\n• True if the word can be found, otherwise false\n\nConstraints\n• 1 ≤ m, n ≤ 6\n• 1 ≤ word.length ≤ 15\n• board and word consist of English letters\n\nFollow-up: Could you use search pruning to make it faster on larger boards?",
+  "visibleTestCases": [
+    {
+      "input": "[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]]\n\"ABCCED\"",
+      "output": "true"
+    },
+    {
+      "input": "[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]]\n\"SEE\"",
+      "output": "true"
+    },
+    {
+      "input": "[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]]\n\"ABCB\"",
+      "output": "false",
+      "explanation": "The B would have to be reused."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[[\"a\"]]\n\"a\"",
+      "output": "true"
+    },
+    {
+      "input": "[[\"a\",\"b\"],[\"c\",\"d\"]]\n\"abdc\"",
+      "output": "true"
+    },
+    {
+      "input": "[[\"a\",\"a\"]]\n\"aaa\"",
+      "output": "false"
+    },
+    {
+      "input": "[[\"C\",\"A\",\"A\"],[\"A\",\"A\",\"A\"],[\"B\",\"C\",\"D\"]]\n\"AAB\"",
+      "output": "true"
+    },
+    {
+      "input": "[[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]]\n\"ESCF\"",
+      "output": "true"
+    }
+  ]
+}

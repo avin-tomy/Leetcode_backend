@@ -1,0 +1,34 @@
+{
+  "title": "Redundant Connection",
+  "difficulty": "medium",
+  "topics": [
+    "graph",
+    "unionFind"
+  ],
+  "order": 76,
+  "description": "A tree is a connected graph with no cycles. You are given a graph that started as a tree with n nodes labelled 1 to n, with one additional edge added. The added edge connects two different nodes and is not a duplicate.\n\nReturn an edge that can be removed so that the result is a tree of n nodes. If there are several answers, return the one that appears last in edges.\n\nInput (one JSON value per line)\n• Line 1: edges, a 2D array of integers\n\nOutput\n• The redundant edge\n\nConstraints\n• 3 ≤ n ≤ 1000\n• edges.length == n\n• 1 ≤ a < b ≤ n\n• There are no repeated edges and the graph is connected",
+  "visibleTestCases": [
+    {
+      "input": "[[1,2],[1,3],[2,3]]",
+      "output": "[2,3]"
+    },
+    {
+      "input": "[[1,2],[2,3],[3,4],[1,4],[1,5]]",
+      "output": "[1,4]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[[1,2],[2,3],[1,3]]",
+      "output": "[1,3]"
+    },
+    {
+      "input": "[[3,4],[1,2],[2,4],[3,5],[2,5]]",
+      "output": "[2,5]"
+    },
+    {
+      "input": "[[1,4],[3,4],[1,3],[1,2],[4,5]]",
+      "output": "[1,3]"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Reverse Nodes in k-Group",
+  "difficulty": "hard",
+  "topics": [
+    "linkedList"
+  ],
+  "order": 45,
+  "description": "Given the head of a linked list, reverse its nodes k at a time and return the modified list.\n\nIf the number of nodes is not a multiple of k, the leftover nodes at the end stay in their original order. Only the nodes themselves may be changed, not their values.\n\nInput (one JSON value per line)\n• Line 1: head, a linked list, written as an array of its values from head to tail\n• Line 2: k, an integer\n\nOutput\n• The list after reversing every group of k nodes\n\nConstraints\n• 1 ≤ k ≤ number of nodes ≤ 5000\n• 0 ≤ Node.val ≤ 1000\n\nFollow-up: Can you solve it using O(1) extra memory?",
+  "visibleTestCases": [
+    {
+      "input": "[1,2,3,4,5]\n2",
+      "output": "[2,1,4,3,5]"
+    },
+    {
+      "input": "[1,2,3,4,5]\n3",
+      "output": "[3,2,1,4,5]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]\n1",
+      "output": "[1]"
+    },
+    {
+      "input": "[1,2]\n2",
+      "output": "[2,1]"
+    },
+    {
+      "input": "[1,2,3,4,5,6]\n3",
+      "output": "[3,2,1,6,5,4]"
+    },
+    {
+      "input": "[1,2,3,4]\n4",
+      "output": "[4,3,2,1]"
+    },
+    {
+      "input": "[1,2,3,4,5]\n1",
+      "output": "[1,2,3,4,5]"
+    }
+  ]
+}

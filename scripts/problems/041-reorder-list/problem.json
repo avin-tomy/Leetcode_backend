@@ -1,0 +1,39 @@
+{
+  "title": "Reorder List",
+  "difficulty": "medium",
+  "topics": [
+    "linkedList",
+    "twoPointers",
+    "stack"
+  ],
+  "order": 41,
+  "description": "You are given the head of a singly linked list L0 → L1 → … → Ln-1 → Ln. Reorder it in place to:\n\nL0 → Ln → L1 → Ln-1 → L2 → Ln-2 → …\n\nYou may not change the values in the nodes; only the nodes themselves may be rearranged.\n\nInput (one JSON value per line)\n• Line 1: head, a linked list, written as an array of its values from head to tail\n\nOutput\n• The list after it has been reordered in place\n\nConstraints\n• 1 ≤ number of nodes ≤ 5 × 10^4\n• 1 ≤ Node.val ≤ 1000",
+  "visibleTestCases": [
+    {
+      "input": "[1,2,3,4]",
+      "output": "[1,4,2,3]"
+    },
+    {
+      "input": "[1,2,3,4,5]",
+      "output": "[1,5,2,4,3]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]",
+      "output": "[1]"
+    },
+    {
+      "input": "[1,2]",
+      "output": "[1,2]"
+    },
+    {
+      "input": "[1,2,3]",
+      "output": "[1,3,2]"
+    },
+    {
+      "input": "[10,20,30,40,50,60]",
+      "output": "[10,60,20,50,30,40]"
+    }
+  ]
+}

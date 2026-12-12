@@ -1,0 +1,45 @@
+{
+  "title": "Car Fleet",
+  "difficulty": "medium",
+  "topics": [
+    "stack",
+    "monotonicStack",
+    "array",
+    "sorting"
+  ],
+  "order": 28,
+  "description": "There are n cars driving to the same destination along a one-lane road at mile target. Car i starts at mile position[i] and drives at speed[i] miles per hour.\n\nA car can never pass another car. If it catches up with a slower car, they drive together at the slower speed and form a fleet. A car that catches up exactly at the destination also joins the fleet.\n\nReturn the number of car fleets that arrive at the destination.\n\nInput (one JSON value per line)\n• Line 1: target, an integer\n• Line 2: position, an array of integers\n• Line 3: speed, an array of integers\n\nOutput\n• The number of car fleets\n\nConstraints\n• 1 ≤ n ≤ 10^5\n• 0 < target ≤ 10^6\n• 0 ≤ position[i] < target\n• All positions are unique\n• 0 < speed[i] ≤ 10^6",
+  "visibleTestCases": [
+    {
+      "input": "12\n[10,8,0,5,3]\n[2,4,1,1,3]",
+      "output": "3",
+      "explanation": "The cars at 10 and 8 meet at the target, the car at 0 arrives alone, and the cars at 5 and 3 meet at mile 6."
+    },
+    {
+      "input": "10\n[3]\n[3]",
+      "output": "1"
+    },
+    {
+      "input": "100\n[0,2,4]\n[4,2,1]",
+      "output": "1"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "10\n[6,8]\n[3,2]",
+      "output": "2"
+    },
+    {
+      "input": "10\n[0,4,2]\n[2,1,3]",
+      "output": "1"
+    },
+    {
+      "input": "20\n[6,2,17]\n[3,9,2]",
+      "output": "2"
+    },
+    {
+      "input": "10\n[8,3,7,4,6,5]\n[4,4,4,4,4,4]",
+      "output": "6"
+    }
+  ]
+}

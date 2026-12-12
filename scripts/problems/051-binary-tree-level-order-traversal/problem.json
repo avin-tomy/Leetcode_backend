@@ -1,0 +1,38 @@
+{
+  "title": "Binary Tree Level Order Traversal",
+  "difficulty": "medium",
+  "topics": [
+    "tree",
+    "bfs"
+  ],
+  "order": 51,
+  "description": "Given the root of a binary tree, return the level order traversal of its nodes' values: level by level, left to right.\n\nInput (one JSON value per line)\n• Line 1: root, a binary tree in level order, with null for each missing child\n\nOutput\n• The values of each level, from top to bottom\n\nConstraints\n• 0 ≤ number of nodes ≤ 2000\n• -1000 ≤ Node.val ≤ 1000",
+  "visibleTestCases": [
+    {
+      "input": "[3,9,20,null,null,15,7]",
+      "output": "[[3],[9,20],[15,7]]"
+    },
+    {
+      "input": "[1]",
+      "output": "[[1]]"
+    },
+    {
+      "input": "[]",
+      "output": "[]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1,2,3,4,null,null,5]",
+      "output": "[[1],[2,3],[4,5]]"
+    },
+    {
+      "input": "[1,null,2,null,3]",
+      "output": "[[1],[2],[3]]"
+    },
+    {
+      "input": "[0,-1,1,-2,null,null,2]",
+      "output": "[[0],[-1,1],[-2,2]]"
+    }
+  ]
+}

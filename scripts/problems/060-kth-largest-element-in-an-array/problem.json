@@ -1,0 +1,44 @@
+{
+  "title": "Kth Largest Element in an Array",
+  "difficulty": "medium",
+  "topics": [
+    "heap",
+    "array",
+    "sorting",
+    "divideAndConquer"
+  ],
+  "order": 60,
+  "description": "Given an integer array nums and an integer k, return the k-th largest element in the array.\n\nThis is the k-th largest in sorted order, not the k-th distinct element. Can you solve it without sorting?\n\nInput (one JSON value per line)\n• Line 1: nums, an array of integers\n• Line 2: k, an integer\n\nOutput\n• The k-th largest element\n\nConstraints\n• 1 ≤ k ≤ nums.length ≤ 10^5\n• -10^4 ≤ nums[i] ≤ 10^4",
+  "visibleTestCases": [
+    {
+      "input": "[3,2,1,5,6,4]\n2",
+      "output": "5"
+    },
+    {
+      "input": "[3,2,3,1,2,4,5,5,6]\n4",
+      "output": "4"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]\n1",
+      "output": "1"
+    },
+    {
+      "input": "[2,1]\n2",
+      "output": "1"
+    },
+    {
+      "input": "[-1,-1]\n2",
+      "output": "-1"
+    },
+    {
+      "input": "[7,6,5,4,3,2,1]\n5",
+      "output": "3"
+    },
+    {
+      "input": "[5,5,5,5]\n3",
+      "output": "5"
+    }
+  ]
+}

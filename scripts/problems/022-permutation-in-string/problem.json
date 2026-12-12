@@ -1,0 +1,45 @@
+{
+  "title": "Permutation in String",
+  "difficulty": "medium",
+  "topics": [
+    "slidingWindow",
+    "string",
+    "hashTable",
+    "twoPointers"
+  ],
+  "order": 22,
+  "description": "Given two strings s1 and s2, return true if s2 contains a permutation of s1 as a substring, or false otherwise.\n\nIn other words, return true if some rearrangement of s1 appears as a contiguous block in s2.\n\nInput (one JSON value per line)\n• Line 1: s1, a string\n• Line 2: s2, a string\n\nOutput\n• True if s2 contains a permutation of s1, otherwise false\n\nConstraints\n• 1 ≤ s1.length, s2.length ≤ 10^4\n• s1 and s2 consist of lowercase English letters",
+  "visibleTestCases": [
+    {
+      "input": "\"ab\"\n\"eidbaooo\"",
+      "output": "true",
+      "explanation": "s2 contains \"ba\", a permutation of \"ab\"."
+    },
+    {
+      "input": "\"ab\"\n\"eidboaoo\"",
+      "output": "false"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"adc\"\n\"dcda\"",
+      "output": "true"
+    },
+    {
+      "input": "\"abc\"\n\"ab\"",
+      "output": "false"
+    },
+    {
+      "input": "\"a\"\n\"a\"",
+      "output": "true"
+    },
+    {
+      "input": "\"hello\"\n\"ooolleoooleh\"",
+      "output": "false"
+    },
+    {
+      "input": "\"abc\"\n\"bbbca\"",
+      "output": "true"
+    }
+  ]
+}

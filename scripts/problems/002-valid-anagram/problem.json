@@ -1,0 +1,43 @@
+{
+  "title": "Valid Anagram",
+  "difficulty": "easy",
+  "topics": [
+    "string",
+    "hashTable",
+    "sorting"
+  ],
+  "order": 2,
+  "description": "Given two strings s and t, return true if t is an anagram of s, and false otherwise.\n\nAn anagram uses exactly the same letters as the original, each the same number of times, in any order.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n• Line 2: t, a string\n\nOutput\n• True if t is an anagram of s, otherwise false\n\nConstraints\n• 1 ≤ s.length, t.length ≤ 5 × 10^4\n• s and t consist of lowercase English letters\n\nFollow-up: What if the inputs contained Unicode characters?",
+  "visibleTestCases": [
+    {
+      "input": "\"anagram\"\n\"nagaram\"",
+      "output": "true"
+    },
+    {
+      "input": "\"rat\"\n\"car\"",
+      "output": "false"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"a\"\n\"a\"",
+      "output": "true"
+    },
+    {
+      "input": "\"ab\"\n\"a\"",
+      "output": "false"
+    },
+    {
+      "input": "\"aacc\"\n\"ccac\"",
+      "output": "false"
+    },
+    {
+      "input": "\"listen\"\n\"silent\"",
+      "output": "true"
+    },
+    {
+      "input": "\"abc\"\n\"cba\"",
+      "output": "true"
+    }
+  ]
+}

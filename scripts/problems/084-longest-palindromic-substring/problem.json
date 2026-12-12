@@ -1,0 +1,44 @@
+{
+  "title": "Longest Palindromic Substring",
+  "difficulty": "medium",
+  "topics": [
+    "dp",
+    "string",
+    "twoPointers"
+  ],
+  "order": 84,
+  "description": "Given a string s, return the longest substring of s that is a palindrome.\n\nIf several palindromic substrings share the maximum length, return the one that starts first.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n\nOutput\n• The longest palindromic substring\n\nConstraints\n• 1 ≤ s.length ≤ 1000\n• s consists of digits and English letters",
+  "visibleTestCases": [
+    {
+      "input": "\"babad\"",
+      "output": "\"bab\"",
+      "explanation": "\"aba\" is also a palindrome of length 3, but \"bab\" starts first."
+    },
+    {
+      "input": "\"cbbd\"",
+      "output": "\"bb\""
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"a\"",
+      "output": "\"a\""
+    },
+    {
+      "input": "\"ac\"",
+      "output": "\"a\""
+    },
+    {
+      "input": "\"racecar\"",
+      "output": "\"racecar\""
+    },
+    {
+      "input": "\"forgeeksskeegfor\"",
+      "output": "\"geeksskeeg\""
+    },
+    {
+      "input": "\"abacdfgdcaba\"",
+      "output": "\"aba\""
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Balanced Binary Tree",
+  "difficulty": "easy",
+  "topics": [
+    "tree",
+    "dfs"
+  ],
+  "order": 50,
+  "description": "Given a binary tree, determine whether it is height-balanced: for every node, the heights of its left and right subtrees differ by at most one.\n\nInput (one JSON value per line)\n• Line 1: root, a binary tree in level order, with null for each missing child\n\nOutput\n• True if the tree is height-balanced, otherwise false\n\nConstraints\n• 0 ≤ number of nodes ≤ 5000\n• -10^4 ≤ Node.val ≤ 10^4",
+  "visibleTestCases": [
+    {
+      "input": "[3,9,20,null,null,15,7]",
+      "output": "true"
+    },
+    {
+      "input": "[1,2,2,3,3,null,null,4,4]",
+      "output": "false"
+    },
+    {
+      "input": "[]",
+      "output": "true"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]",
+      "output": "true"
+    },
+    {
+      "input": "[1,null,2,null,3]",
+      "output": "false"
+    },
+    {
+      "input": "[1,2,3,4,5,6,null,8]",
+      "output": "true"
+    },
+    {
+      "input": "[1,2,2,3,null,null,3,4,null,null,4]",
+      "output": "false"
+    }
+  ]
+}

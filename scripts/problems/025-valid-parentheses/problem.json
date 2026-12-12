@@ -1,0 +1,50 @@
+{
+  "title": "Valid Parentheses",
+  "difficulty": "easy",
+  "topics": [
+    "stack",
+    "string"
+  ],
+  "order": 25,
+  "description": "Given a string s containing only the characters '(', ')', '{', '}', '[' and ']', determine whether the input is valid.\n\nA string is valid if every open bracket is closed by the same type of bracket, brackets are closed in the correct order, and every close bracket has a matching open bracket.\n\nInput (one JSON value per line)\n• Line 1: s, a string\n\nOutput\n• True if s is valid, otherwise false\n\nConstraints\n• 1 ≤ s.length ≤ 10^4\n• s consists only of the characters ()[]{}",
+  "visibleTestCases": [
+    {
+      "input": "\"()\"",
+      "output": "true"
+    },
+    {
+      "input": "\"()[]{}\"",
+      "output": "true"
+    },
+    {
+      "input": "\"(]\"",
+      "output": "false"
+    },
+    {
+      "input": "\"([])\"",
+      "output": "true"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "\"(\"",
+      "output": "false"
+    },
+    {
+      "input": "\"]\"",
+      "output": "false"
+    },
+    {
+      "input": "\"{[]}\"",
+      "output": "true"
+    },
+    {
+      "input": "\"([)]\"",
+      "output": "false"
+    },
+    {
+      "input": "\"((\"",
+      "output": "false"
+    }
+  ]
+}

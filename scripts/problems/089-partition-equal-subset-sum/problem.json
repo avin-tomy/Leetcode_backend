@@ -1,0 +1,43 @@
+{
+  "title": "Partition Equal Subset Sum",
+  "difficulty": "medium",
+  "topics": [
+    "dp",
+    "array"
+  ],
+  "order": 89,
+  "description": "Given an integer array nums, return true if you can split it into two subsets whose sums are equal, or false otherwise.\n\nInput (one JSON value per line)\n• Line 1: nums, an array of integers\n\nOutput\n• True if an equal split exists, otherwise false\n\nConstraints\n• 1 ≤ nums.length ≤ 200\n• 1 ≤ nums[i] ≤ 100",
+  "visibleTestCases": [
+    {
+      "input": "[1,5,11,5]",
+      "output": "true",
+      "explanation": "[1, 5, 5] and [11] both sum to 11."
+    },
+    {
+      "input": "[1,2,3,5]",
+      "output": "false"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1]",
+      "output": "false"
+    },
+    {
+      "input": "[2,2]",
+      "output": "true"
+    },
+    {
+      "input": "[1,2,5]",
+      "output": "false"
+    },
+    {
+      "input": "[3,3,3,4,5]",
+      "output": "true"
+    },
+    {
+      "input": "[100,100,100,100,100,100,100,100]",
+      "output": "true"
+    }
+  ]
+}

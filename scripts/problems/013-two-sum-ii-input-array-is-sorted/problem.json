@@ -1,0 +1,44 @@
+{
+  "title": "Two Sum II - Input Array Is Sorted",
+  "difficulty": "medium",
+  "topics": [
+    "twoPointers",
+    "array",
+    "binarySearch"
+  ],
+  "order": 13,
+  "description": "Given a 1-indexed array of integers numbers sorted in non-decreasing order, find two numbers that add up to target.\n\nReturn their positions [index1, index2] (1-indexed, index1 < index2). There is exactly one solution, and you may not use the same element twice. Use only constant extra space.\n\nInput (one JSON value per line)\n• Line 1: numbers, an array of integers\n• Line 2: target, an integer\n\nOutput\n• The 1-indexed positions [index1, index2]\n\nConstraints\n• 2 ≤ numbers.length ≤ 3 × 10^4\n• -1000 ≤ numbers[i], target ≤ 1000\n• numbers is sorted in non-decreasing order\n• Exactly one solution exists",
+  "visibleTestCases": [
+    {
+      "input": "[2,7,11,15]\n9",
+      "output": "[1,2]",
+      "explanation": "2 + 7 = 9, so the positions are 1 and 2."
+    },
+    {
+      "input": "[2,3,4]\n6",
+      "output": "[1,3]"
+    },
+    {
+      "input": "[-1,0]\n-1",
+      "output": "[1,2]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[1,2,3,4,4,9,56,90]\n8",
+      "output": "[4,5]"
+    },
+    {
+      "input": "[5,25,75]\n100",
+      "output": "[2,3]"
+    },
+    {
+      "input": "[-3,3,4,90]\n0",
+      "output": "[1,2]"
+    },
+    {
+      "input": "[1,3,5,7,9,11]\n20",
+      "output": "[5,6]"
+    }
+  ]
+}

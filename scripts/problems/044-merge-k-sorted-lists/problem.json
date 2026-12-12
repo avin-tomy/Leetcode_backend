@@ -1,0 +1,43 @@
+{
+  "title": "Merge k Sorted Lists",
+  "difficulty": "hard",
+  "topics": [
+    "linkedList",
+    "heap",
+    "divideAndConquer"
+  ],
+  "order": 44,
+  "description": "You are given an array of k linked lists, each sorted in ascending order. Merge all of them into one sorted linked list and return it.\n\nInput (one JSON value per line)\n• Line 1: lists, an array of linked lists, each written as an array of values\n\nOutput\n• The merged list\n\nConstraints\n• 0 ≤ k ≤ 10^4\n• 0 ≤ length of each list ≤ 500\n• -10^4 ≤ Node.val ≤ 10^4\n• The total number of nodes is at most 10^4",
+  "visibleTestCases": [
+    {
+      "input": "[[1,4,5],[1,3,4],[2,6]]",
+      "output": "[1,1,2,3,4,4,5,6]"
+    },
+    {
+      "input": "[]",
+      "output": "[]"
+    },
+    {
+      "input": "[[]]",
+      "output": "[]"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "[[],[1]]",
+      "output": "[1]"
+    },
+    {
+      "input": "[[2],[],[-1]]",
+      "output": "[-1,2]"
+    },
+    {
+      "input": "[[1,2,3],[4,5,6],[7,8,9]]",
+      "output": "[1,2,3,4,5,6,7,8,9]"
+    },
+    {
+      "input": "[[-10,-5,0],[-7,1],[3]]",
+      "output": "[-10,-7,-5,0,1,3]"
+    }
+  ]
+}
