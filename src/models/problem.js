@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const { Schema } = mongoose;
 const { SUPPORTED_LANGUAGES } = require('../config/languages');
+const { TOPICS } = require('../config/topics');
 
 const problemSchema = new Schema({
     title: {
@@ -31,10 +32,22 @@ const problemSchema = new Schema({
         input: { type: String, required: true },
         output: { type: String, required: true },
     }],
+    // One or more topic tags; the first is the problem's main topic.
+    topics: {
+        type: [{ type: String, enum: TOPICS }],
+        validate: {
+            validator: (topics) => Array.isArray(topics) && topics.length > 0 && new Set(topics).size === topics.length,
+            message: 'A problem needs at least one topic, with no duplicates',
+        },
+    },
+    // Legacy single topic from before problems could have several; read through topicsOf().
     topic: {
         type: String,
-        required: true,
-        enum: ['array', 'linkedList', 'graph', 'dp'],
+        enum: TOPICS,
+    },
+    // Position in the curated problem list (seeded problems); problems without one are listed last.
+    order: {
+        type: Number,
     },
     initialCode: [{
         language: { type: String, required: true, enum: SUPPORTED_LANGUAGES },

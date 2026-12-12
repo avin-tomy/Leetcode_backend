@@ -3,8 +3,51 @@ export const DIFFICULTY_LABEL = { easy: 'Easy', medium: 'Medium', hard: 'Hard' }
 export const DIFFICULTY_TEXT = { easy: 'text-success', medium: 'text-warning', hard: 'text-error' };
 export const DIFFICULTY_PROGRESS = { easy: 'progress-success', medium: 'progress-warning', hard: 'progress-error' };
 
-export const TOPICS = ['array', 'linkedList', 'graph', 'dp'];
-export const TOPIC_LABEL = { array: 'Array', linkedList: 'Linked List', graph: 'Graph', dp: 'Dynamic Programming' };
+// Keep in sync with TOPICS in the backend (src/config/topics.js).
+// Data-structure tags first, then technique tags. A problem has one or more; its first is the main topic.
+export const TOPICS = [
+  'array', 'string', 'hashTable', 'matrix', 'linkedList', 'stack', 'heap', 'tree', 'binarySearchTree', 'trie', 'graph',
+  'twoPointers', 'slidingWindow', 'prefixSum', 'monotonicStack', 'binarySearch', 'sorting', 'divideAndConquer',
+  'backtracking', 'dfs', 'bfs', 'unionFind', 'topologicalSort', 'shortestPath', 'dp', 'greedy', 'intervals',
+  'bitManipulation', 'math',
+];
+export const TOPIC_LABEL = {
+  array: 'Array',
+  string: 'String',
+  hashTable: 'Hash Table',
+  matrix: 'Matrix',
+  linkedList: 'Linked List',
+  stack: 'Stack',
+  heap: 'Heap',
+  tree: 'Tree',
+  binarySearchTree: 'Binary Search Tree',
+  trie: 'Trie',
+  graph: 'Graph',
+  twoPointers: 'Two Pointers',
+  slidingWindow: 'Sliding Window',
+  prefixSum: 'Prefix Sum',
+  monotonicStack: 'Monotonic Stack',
+  binarySearch: 'Binary Search',
+  sorting: 'Sorting',
+  divideAndConquer: 'Divide and Conquer',
+  backtracking: 'Backtracking',
+  dfs: 'Depth-First Search',
+  bfs: 'Breadth-First Search',
+  unionFind: 'Union Find',
+  topologicalSort: 'Topological Sort',
+  shortestPath: 'Shortest Path',
+  dp: 'Dynamic Programming',
+  greedy: 'Greedy',
+  intervals: 'Intervals',
+  bitManipulation: 'Bit Manipulation',
+  math: 'Math',
+};
+
+// Older problems stored a single `topic`; always work with a non-empty array when possible.
+export const topicsOf = (problem) => {
+  if (Array.isArray(problem?.topics) && problem.topics.length) return problem.topics;
+  return problem?.topic ? [problem.topic] : [];
+};
 
 // Keep in sync with SUPPORTED_LANGUAGES in the backend (src/config/languages.js).
 export const LANGUAGES = ['cpp', 'java', 'python', 'javascript'];

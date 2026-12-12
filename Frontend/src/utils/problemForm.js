@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LANGUAGES } from './problemMeta';
+import { LANGUAGES, TOPICS, topicsOf } from './problemMeta';
 
 // Must match USER_CODE_MARKER in the backend (src/utils/codeAssembly.js).
 export const USER_CODE_MARKER = '@@USER_CODE@@';
@@ -24,7 +24,7 @@ export const problemSchema = z.object({
   title: z.string().trim().min(1, 'Title is required'),
   description: z.string().trim().min(1, 'Description is required'),
   difficulty: z.enum(['easy', 'medium', 'hard']),
-  topic: z.enum(['array', 'linkedList', 'graph', 'dp']),
+  topics: z.array(z.enum(TOPICS)).min(1, 'Pick at least one topic'),
   visibleTestCases: z.array(z.object({
     input: z.string().min(1, 'Input is required'),
     output: z.string().min(1, 'Output is required'),
@@ -43,7 +43,7 @@ export const EMPTY_PROBLEM = {
   title: '',
   description: '',
   difficulty: 'easy',
-  topic: 'array',
+  topics: [],
   visibleTestCases: [{ input: '', output: '', explanation: '' }],
   hiddenTestCases: [{ input: '', output: '' }],
   initialCode: LANGUAGES.map((language) => ({ language, templateCode: '' })),
@@ -61,7 +61,7 @@ export const toFormValues = (problem) => ({
   title: problem.title || '',
   description: problem.description || '',
   difficulty: problem.difficulty || 'easy',
-  topic: problem.topic || 'array',
+  topics: topicsOf(problem),
   visibleTestCases: problem.visibleTestCases?.length
     ? problem.visibleTestCases.map(({ input, output, explanation }) => ({ input, output, explanation: explanation || '' }))
     : EMPTY_PROBLEM.visibleTestCases,

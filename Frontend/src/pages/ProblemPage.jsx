@@ -8,7 +8,7 @@ import {
 import axiosClient from '../utils/axios';
 import { useTheme } from '../utils/theme';
 import {
-  FALLBACK_TEMPLATES, LANGUAGES, LANG_EXTENSIONS, LANG_LABELS, SUBMISSION_STATUS, formatMemory, formatRuntime,
+  FALLBACK_TEMPLATES, LANGUAGES, LANG_EXTENSIONS, LANG_LABELS, SUBMISSION_STATUS, formatMemory, formatRuntime, topicsOf,
 } from '../utils/problemMeta';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
@@ -19,7 +19,7 @@ import CopyButton from '../components/CopyButton';
 import SubmissionHistory from '../components/SubmissionHistory';
 import ChatAI from '../components/ChatAI';
 import Editorial from '../components/Editorial';
-import { DifficultyBadge, TopicBadge } from '../components/ProblemMeta';
+import { DifficultyBadge, TopicBadges } from '../components/ProblemMeta';
 
 const LEFT_TABS = [
   { id: 'description', label: 'Description', icon: FileText },
@@ -325,7 +325,7 @@ function ProblemWorkspace({ problemId }) {
                     <h1 className="text-2xl font-bold tracking-tight">{problem.title}</h1>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <DifficultyBadge difficulty={problem.difficulty} />
-                      <TopicBadge topic={problem.topic} />
+                      <TopicBadges topics={topicsOf(problem)} />
                       {solved && (
                         <span className="badge badge-success badge-soft badge-sm gap-1">
                           <CircleCheck size={12} /> Solved

@@ -5,12 +5,12 @@ import { ArrowRight, Circle, CircleCheck, Inbox, PartyPopper, Search, Trophy, X 
 import axiosClient from '../utils/axios';
 import { useProblems } from '../utils/useProblems';
 import {
-  DIFFICULTIES, DIFFICULTY_LABEL, DIFFICULTY_PROGRESS, DIFFICULTY_TEXT, TOPICS, TOPIC_LABEL,
+  DIFFICULTIES, DIFFICULTY_LABEL, DIFFICULTY_PROGRESS, DIFFICULTY_TEXT, TOPICS, TOPIC_LABEL, topicsOf,
 } from '../utils/problemMeta';
 import AppNavbar from '../components/AppNavbar';
 import EmptyState from '../components/EmptyState';
 import SkeletonRows from '../components/SkeletonRows';
-import { DifficultyBadge, DifficultyText, TopicBadge } from '../components/ProblemMeta';
+import { DifficultyBadge, DifficultyText, TopicBadges } from '../components/ProblemMeta';
 
 const DEFAULT_FILTERS = { status: 'all', difficulty: 'all', topic: 'all' };
 
@@ -32,8 +32,8 @@ function Homepage() {
     return () => { cancelled = true; };
   }, []);
 
-  // The API returns newest first; number problems oldest-first like a classic problem set.
-  const ordered = [...problems].reverse();
+  // The API already returns problems in curated (roadmap) order.
+  const ordered = problems;
   const isSolved = (p) => solvedIds.has(p._id);
   const solvedCount = ordered.filter(isSolved).length;
   const percent = ordered.length ? Math.round((solvedCount / ordered.length) * 100) : 0;
@@ -49,7 +49,7 @@ function Homepage() {
     .filter((p) =>
       (filters.status === 'all' || (filters.status === 'solved') === isSolved(p))
       && (filters.difficulty === 'all' || p.difficulty === filters.difficulty)
-      && (filters.topic === 'all' || p.topic === filters.topic)
+      && (filters.topic === 'all' || topicsOf(p).includes(filters.topic))
       && (!q || p.title?.toLowerCase().includes(q)));
   const hasFilters = Boolean(q) || Object.keys(DEFAULT_FILTERS).some((k) => filters[k] !== DEFAULT_FILTERS[k]);
   const clearFilters = () => { setQuery(''); setFilters(DEFAULT_FILTERS); };
@@ -178,7 +178,7 @@ function Homepage() {
                   <tr className="text-xs uppercase tracking-wide text-base-content/50">
                     <th className="w-16">Status</th>
                     <th>Title</th>
-                    <th className="hidden md:table-cell">Topic</th>
+                    <th className="hidden md:table-cell">Topics</th>
                     <th className="w-28">Difficulty</th>
                   </tr>
                 </thead>
@@ -204,7 +204,7 @@ function Homepage() {
                           {p.title}
                         </Link>
                       </td>
-                      <td className="hidden md:table-cell"><TopicBadge topic={p.topic} /></td>
+                      <td className="hidden md:table-cell"><TopicBadges topics={topicsOf(p)} max={3} /></td>
                       <td><DifficultyText difficulty={p.difficulty} /></td>
                     </tr>
                   ))}

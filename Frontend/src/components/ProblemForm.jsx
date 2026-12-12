@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleX, Plus, Trash2 } from 'lucide-react';
 import { USER_CODE_MARKER, problemSchema, toPayload } from '../utils/problemForm';
@@ -18,6 +18,25 @@ function Section({ title, description, action, children }) {
       </div>
       <div className="space-y-4 p-6">{children}</div>
     </section>
+  );
+}
+
+// Click to add or remove a topic. Click order is kept: the first topic picked is the main one.
+function TopicPicker({ value, onChange }) {
+  const toggle = (topic) => onChange(value.includes(topic) ? value.filter((t) => t !== topic) : [...value, topic]);
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {TOPICS.map((topic) => {
+        const index = value.indexOf(topic);
+        const tone = index === 0 ? 'btn-primary' : index > 0 ? 'btn-primary btn-soft' : 'btn-ghost border-base-300 font-normal';
+        return (
+          <button key={topic} type="button" aria-pressed={index >= 0} onClick={() => toggle(topic)} className={`btn btn-xs rounded-full ${tone}`}>
+            {TOPIC_LABEL[topic]}
+            {index === 0 && <span className="text-[10px] uppercase tracking-wide opacity-80">main</span>}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -65,18 +84,19 @@ function ProblemForm({ defaultValues, onSubmit, submitLabel, submittingLabel }) 
         <Field label="Description" error={errors.description?.message}>
           <textarea className={`textarea min-h-40 w-full leading-relaxed ${errorCls(errors.description)}`} placeholder="Describe the problem, input format and constraints." {...register('description')} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Difficulty">
-            <select className="select w-full" {...register('difficulty')}>
-              {DIFFICULTIES.map((d) => <option key={d} value={d}>{DIFFICULTY_LABEL[d]}</option>)}
-            </select>
-          </Field>
-          <Field label="Topic">
-            <select className="select w-full" {...register('topic')}>
-              {TOPICS.map((t) => <option key={t} value={t}>{TOPIC_LABEL[t]}</option>)}
-            </select>
-          </Field>
-        </div>
+        <Field label="Difficulty">
+          <select className="select w-full sm:w-64" {...register('difficulty')}>
+            {DIFFICULTIES.map((d) => <option key={d} value={d}>{DIFFICULTY_LABEL[d]}</option>)}
+          </select>
+        </Field>
+        <Field label="Topics" error={errors.topics?.message}>
+          <p className="text-xs text-base-content/55">Pick every topic that applies. The first one you pick is the main topic and is shown first.</p>
+          <Controller
+            control={control}
+            name="topics"
+            render={({ field }) => <TopicPicker value={field.value || []} onChange={field.onChange} />}
+          />
+        </Field>
       </Section>
 
       <Section

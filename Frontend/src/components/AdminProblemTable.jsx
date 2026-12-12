@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Inbox, Search } from 'lucide-react';
-import { DifficultyBadge, TopicBadge } from './ProblemMeta';
+import { DifficultyBadge, TopicBadges } from './ProblemMeta';
+import { topicsOf } from '../utils/problemMeta';
 import EmptyState from './EmptyState';
 import SkeletonRows from './SkeletonRows';
 
@@ -29,7 +30,7 @@ function AdminProblemTable({ problems, loading, error, renderActions }) {
               <tr className="text-xs uppercase tracking-wide text-base-content/50">
                 <th className="w-12">#</th>
                 <th>Title</th>
-                <th className="hidden md:table-cell">Topic</th>
+                <th className="hidden md:table-cell">Topics</th>
                 <th className="w-28">Difficulty</th>
                 <th className="text-right">Actions</th>
               </tr>
@@ -39,7 +40,7 @@ function AdminProblemTable({ problems, loading, error, renderActions }) {
                 <tr key={p._id} className="hover:bg-base-200/60">
                   <td className="tabular-nums text-base-content/40">{i + 1}</td>
                   <td className="font-medium">{p.title}</td>
-                  <td className="hidden md:table-cell"><TopicBadge topic={p.topic} /></td>
+                  <td className="hidden md:table-cell"><TopicBadges topics={topicsOf(p)} max={2} /></td>
                   <td><DifficultyBadge difficulty={p.difficulty} /></td>
                   <td><div className="flex justify-end gap-2">{renderActions(p)}</div></td>
                 </tr>

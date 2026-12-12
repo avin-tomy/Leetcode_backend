@@ -19,3 +19,19 @@ export function DifficultyText({ difficulty }) {
 export function TopicBadge({ topic }) {
   return <span className="badge badge-ghost badge-sm whitespace-nowrap">{TOPIC_LABEL[topic] || topic}</span>;
 }
+
+// Main topic first; with `max`, the rest collapse into a "+N" badge whose tooltip lists them.
+export function TopicBadges({ topics = [], max = Infinity }) {
+  const shown = topics.slice(0, max);
+  const hidden = topics.slice(max);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      {shown.map((t) => <TopicBadge key={t} topic={t} />)}
+      {hidden.length > 0 && (
+        <span className="badge badge-ghost badge-sm" title={hidden.map((t) => TOPIC_LABEL[t] || t).join(', ')}>
+          +{hidden.length}
+        </span>
+      )}
+    </span>
+  );
+}

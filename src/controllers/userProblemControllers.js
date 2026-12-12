@@ -6,6 +6,7 @@ const SolutionVideo = require('../models/solutionVideo');
 const redisClient = require('../config/redis');
 const { destroyVideoAsset } = require('../config/cloudinary');
 const { assembleSource, validateDrivers } = require('../utils/codeAssembly');
+const { topicsOf } = require('../config/topics');
 
 const PROBLEMS_CACHE_KEY = 'cache:problems:all';
 
@@ -62,10 +63,10 @@ const createProblem = async (req, res) => {
     try {
         const {
             title, difficulty, description, visibleTestCases,
-            hiddenTestCases, topic, initialCode, referenceSolution, driverCode = []
+            hiddenTestCases, topics, initialCode, referenceSolution, driverCode = []
         } = req.body;
 
-        const payload = { title, difficulty, description, visibleTestCases, hiddenTestCases, topic, initialCode, referenceSolution, driverCode };
+        const payload = { title, difficulty, description, visibleTestCases, hiddenTestCases, topics, initialCode, referenceSolution, driverCode };
         const isResultGood = await validateReferenceSolutions(payload);
         if (!isResultGood) {
             return res.status(400).json({
@@ -106,10 +107,10 @@ const updateProblem = async (req, res) => {
 
         const {
             title, difficulty, description, visibleTestCases,
-            hiddenTestCases, topic, initialCode, referenceSolution, driverCode = []
+            hiddenTestCases, topics, initialCode, referenceSolution, driverCode = []
         } = req.body;
 
-        const payload = { title, difficulty, description, visibleTestCases, hiddenTestCases, topic, initialCode, referenceSolution, driverCode };
+        const payload = { title, difficulty, description, visibleTestCases, hiddenTestCases, topics, initialCode, referenceSolution, driverCode };
         const isResultGood = await validateReferenceSolutions(payload);
         if (!isResultGood) {
             return res.status(400).json({
@@ -184,7 +185,7 @@ const fetchProblem = async (req, res) => {
         if (!problemData) {
             // driverCode is only loaded for admins (who edit it); the non-admin cache never contains it.
             const problem = await Problem.findById(problemId).select(
-                'title difficulty description visibleTestCases hiddenTestCases topic initialCode referenceSolution'
+                'title difficulty description visibleTestCases hiddenTestCases topics topic initialCode referenceSolution'
                 + (isAdmin ? ' driverCode' : '')
             );
             if (!problem) {
@@ -204,6 +205,8 @@ const fetchProblem = async (req, res) => {
         // Clone before mutating for role-specific response
         const responseData = JSON.parse(JSON.stringify(problemData));
         responseData.title = responseData.title || responseData.tittle;
+        responseData.topics = topicsOf(responseData);
+        delete responseData.topic;
         if (!isAdmin) {
             delete responseData.hiddenTestCases;
             delete responseData.driverCode;
@@ -237,12 +240,18 @@ const fetchAllProblem = async (req, res) => {
             console.error('Problems cache read error:', cacheErr.message);
         }
 
-        const allProblems = await Problem.find({}).select('title tittle difficulty topic').sort({ createdAt: -1 });
-        const normalized = allProblems.map((p) => {
-            const obj = p.toObject();
-            obj.title = obj.title || obj.tittle;
-            return obj;
-        });
+        // Curated order first (by `order`), then any other problems oldest-first.
+        const allProblems = await Problem.find({}).select('title tittle difficulty topics topic order').sort({ createdAt: 1 });
+        const rank = (p) => (typeof p.order === 'number' ? p.order : Number.MAX_SAFE_INTEGER);
+        const normalized = allProblems
+            .map((p) => {
+                const obj = p.toObject();
+                obj.title = obj.title || obj.tittle;
+                obj.topics = topicsOf(obj);
+                delete obj.topic;
+                return obj;
+            })
+            .sort((a, b) => rank(a) - rank(b));
         try {
             await redisClient.set(PROBLEMS_CACHE_KEY, JSON.stringify(normalized), { EX: 120 });
         } catch (cacheErr) {
@@ -272,12 +281,14 @@ const fetchSolvedProblem = async (req, res) => {
 
         const user = await User.findById(userId).populate({
             path: 'problemsSolved',
-            select: 'title tittle difficulty topic',
+            select: 'title tittle difficulty topics topic',
         });
 
         const solved = (user?.problemsSolved || []).map((p) => {
             const obj = p.toObject ? p.toObject() : p;
             obj.title = obj.title || obj.tittle;
+            obj.topics = topicsOf(obj);
+            delete obj.topic;
             return obj;
         });
         try {
