@@ -1,40 +1,44 @@
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
+import Markdown from "react-markdown";
 import axiosClient from "../utils/axios";
 import { Send } from "lucide-react";
 
-function ChatAI({ problem, code, language }) {
+function ChatAI({ problemId, code, language }) {
   const [messages, setMessages] = useState([]);
+  const [pending, setPending] = useState(false);
   const messagesEndRef = useRef(null);
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
   const onSubmit = async (data) => {
-    const userMessages = [...messages, { role: "user", parts: [{ text: data.message }] }];
-    setMessages(userMessages);
+    // One request at a time: a second send would race the first and overwrite its reply.
+    if (pending) return;
+    const history = [...messages, { role: "user", parts: [{ text: data.message }] }];
+    setMessages(history);
+    setPending(true);
     reset();
 
     try {
+      // The server loads the problem itself from problemId; we only send what's unique to this user.
       const response = await axiosClient.post("/ai/chat", {
-        messages: userMessages,
-        title: problem.title,
-        description: problem.description,
-        visibleTestCases: problem.visibleTestCases,
-        initialCode: problem.initialCode,
+        messages: history,
+        problemId,
         code: code || "",
         language: language || "",
       });
-
-      setMessages([...userMessages, { role: "model", parts: [{ text: response.data.message }] }]);
+      setMessages((prev) => [...prev, { role: "model", parts: [{ text: response.data.message }] }]);
     } catch (err) {
       console.error("Error: ", err);
       const errMsg = err.response?.data?.message || "Sorry, an error occurred while contacting the AI.";
-      setMessages([...userMessages, { role: "model", parts: [{ text: errMsg }] }]);
+      setMessages((prev) => [...prev, { role: "model", parts: [{ text: errMsg }], isError: true }]);
+    } finally {
+      setPending(false);
     }
   };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, pending]);
 
   return (
     <div className="flex flex-col h-screen max-h-[80vh] min-h-125">
@@ -49,11 +53,24 @@ function ChatAI({ problem, code, language }) {
             key={index}
             className={`chat ${msg.role === "user" ? "chat-end" : "chat-start"}`}
           >
-            <div className="chat-bubble bg-base-200 text-base-content whitespace-pre-wrap">
-              {msg.parts[0].text}
-            </div>
+            {msg.role === "user" || msg.isError ? (
+              <div className={`chat-bubble whitespace-pre-wrap ${msg.isError ? "chat-bubble-error" : "bg-base-200 text-base-content"}`}>
+                {msg.parts[0].text}
+              </div>
+            ) : (
+              <div className="chat-bubble bg-base-200 text-base-content prose prose-sm max-w-none prose-pre:bg-base-300 prose-pre:text-base-content">
+                <Markdown>{msg.parts[0].text}</Markdown>
+              </div>
+            )}
           </div>
         ))}
+        {pending && (
+          <div className="chat chat-start">
+            <div className="chat-bubble bg-base-200 text-base-content">
+              <span className="loading loading-dots loading-sm" aria-label="AI is thinking"></span>
+            </div>
+          </div>
+        )}
         <div ref={messagesEndRef} />
       </div>
       <form
@@ -69,7 +86,8 @@ function ChatAI({ problem, code, language }) {
           <button
             type="submit"
             className="btn btn-ghost ml-2"
-            disabled={errors.message}
+            disabled={pending || Boolean(errors.message)}
+            aria-label="Send message"
           >
             <Send size={20} />
           </button>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import Editor from '@monaco-editor/react';
-import { useParams } from 'react-router';
+import { useParams, NavLink } from 'react-router';
 import axiosClient from '../utils/axios';
 import SubmissionHistory from "../components/SubmissionHistory";
 import ChatAI from '../components/ChatAI';
@@ -8,54 +8,62 @@ import Editorial from '../components/Editorial';
 
 const LANG_LABELS = { cpp: 'C++', java: 'Java', javascript: 'JavaScript' };
 
+// Keying the workspace by problemId gives every problem a fresh component, so code drafts,
+// run/submit results and tabs from the previous problem never leak into the next one.
 function ProblemPage() {
+  const { problemId } = useParams();
+  return <ProblemWorkspace key={problemId} problemId={problemId} />;
+}
+
+function ProblemWorkspace({ problemId }) {
   const [problem, setProblem] = useState(null);
+  const [pageLoading, setPageLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [selectedLanguage, setSelectedLanguage] = useState('javascript');
-  const [code, setCode] = useState('');
-  const [loading, setLoading] = useState(false);
+  // User edits per language; a language with no entry shows its template.
+  const [drafts, setDrafts] = useState({});
+  const [executing, setExecuting] = useState(false);
   const [runResult, setRunResult] = useState(null);
   const [submitResult, setSubmitResult] = useState(null);
   const [activeLeftTab, setActiveLeftTab] = useState('description');
   const [activeRightTab, setActiveRightTab] = useState('code');
-  const [prevTemplateKey, setPrevTemplateKey] = useState(null);
   const editorRef = useRef(null);
-  const { problemId } = useParams();
 
   useEffect(() => {
     let cancelled = false;
     const fetchProblem = async () => {
-      setLoading(true);
       try {
         const response = await axiosClient.get(`/userProblem/fetch/${problemId}`);
         if (cancelled) return;
         setProblem(response.data);
         // Pick a sensible default language from available templates
         const langs = (response.data?.initialCode || []).map((c) => c.language);
-        if (langs.length > 0 && !langs.includes(selectedLanguage)) {
-          setSelectedLanguage(langs.includes('javascript') ? 'javascript' : langs[0]);
+        if (langs.length > 0 && !langs.includes('javascript')) {
+          setSelectedLanguage(langs[0]);
         }
       } catch (err) {
         if (cancelled) return;
         console.error('Error fetching problem: ', err);
+        const status = err.response?.status;
+        setLoadError(
+          status === 404 || status === 400
+            ? 'This problem does not exist or may have been removed.'
+            : err.response?.data?.message || 'Failed to load the problem. Please try again.'
+        );
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setPageLoading(false);
       }
     };
     fetchProblem();
     return () => { cancelled = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [problemId]);
 
-  const templateKey = problem ? `${problem._id}:${selectedLanguage}` : null;
-  if (problem && templateKey !== prevTemplateKey) {
-    setPrevTemplateKey(templateKey);
-    const templateCode = problem.initialCode?.find((obj) => obj.language === selectedLanguage)?.templateCode
-      || '// No template code found for this language';
-    setCode(templateCode);
-  }
+  const templateFor = (language) => problem?.initialCode?.find((obj) => obj.language === language)?.templateCode
+    || '// No template code found for this language';
+  const code = drafts[selectedLanguage] ?? templateFor(selectedLanguage);
 
   const handleEditorChange = (value) => {
-    setCode(value || '');
+    setDrafts((prev) => ({ ...prev, [selectedLanguage]: value || '' }));
   };
 
   const handleEditorDidMount = (editor) => {
@@ -67,7 +75,7 @@ function ProblemPage() {
   };
 
   const handleRun = async () => {
-    setLoading(true);
+    setExecuting(true);
     setRunResult(null);
     try {
       const response = await axiosClient.post(`/userSubmission/run/${problemId}`, {
@@ -85,12 +93,12 @@ function ProblemPage() {
       });
       setActiveRightTab('testcase');
     } finally {
-      setLoading(false);
+      setExecuting(false);
     }
   };
 
   const handleSubmitCode = async () => {
-    setLoading(true);
+    setExecuting(true);
     setSubmitResult(null);
     try {
       const response = await axiosClient.post(`/userSubmission/submit/${problemId}`, {
@@ -107,7 +115,7 @@ function ProblemPage() {
       });
       setActiveRightTab('result');
     } finally {
-      setLoading(false);
+      setExecuting(false);
     }
   };
 
@@ -134,10 +142,20 @@ function ProblemPage() {
     : ['cpp', 'javascript']
   ).filter((l) => ['cpp', 'java', 'javascript'].includes(l));
 
-  if (loading && !problem) {
+  if (pageLoading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
         <span className="loading loading-spinner loading-lg"></span>
+      </div>
+    );
+  }
+
+  if (loadError || !problem) {
+    return (
+      <div className="flex flex-col gap-4 justify-center items-center min-h-screen bg-base-200 p-4 text-center">
+        <h1 className="text-2xl font-bold">Problem unavailable</h1>
+        <p className="text-base-content/70">{loadError || 'This problem could not be loaded.'}</p>
+        <NavLink to="/" className="btn btn-primary">Back to problems</NavLink>
       </div>
     );
   }
@@ -196,9 +214,9 @@ function ProblemPage() {
               )}
 
               {activeLeftTab === 'editorial' && (
-                <div className="prose max-w-none">
+                <div>
                   <h2 className="text-xl font-bold mb-4">Editorial</h2>
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                  <div className="text-sm leading-relaxed">
                     <Editorial secureUrl={problem.secureUrl} thumbnailUrl={problem.thumbnailUrl} duration={problem.duration} />
                   </div>
                 </div>
@@ -238,10 +256,10 @@ function ProblemPage() {
               )}
 
               {activeLeftTab === 'chatai' && (
-                <div className="prose max-w-none">
+                <div>
                   <h2 className="text-xl font-bold mb-4">Chat with AI</h2>
-                  <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                    <ChatAI problem={problem} code={code} language={selectedLanguage} />
+                  <div className="text-sm leading-relaxed">
+                    <ChatAI problemId={problemId} code={code} language={selectedLanguage} />
                   </div>
                 </div>
               )}
@@ -323,16 +341,16 @@ function ProblemPage() {
                 </div>
                 <div className="flex gap-2">
                   <button
-                    className={`btn btn-outline btn-sm ${loading ? 'loading' : ''}`}
+                    className={`btn btn-outline btn-sm ${executing ? 'loading' : ''}`}
                     onClick={handleRun}
-                    disabled={loading}
+                    disabled={executing}
                   >
                     Run
                   </button>
                   <button
-                    className={`btn btn-primary btn-sm ${loading ? 'loading' : ''}`}
+                    className={`btn btn-primary btn-sm ${executing ? 'loading' : ''}`}
                     onClick={handleSubmitCode}
-                    disabled={loading}
+                    disabled={executing}
                   >
                     Submit
                   </button>

@@ -14,6 +14,15 @@ const videoRouter = require('./routes/videoSolution');
 
 const app = express();
 
+// Behind a reverse proxy (Railway, Render, Nginx...) req.ip is the proxy's address unless
+// Express trusts X-Forwarded-For. Without this, IP-based rate limits are shared by all users.
+// TRUST_PROXY = number of proxy hops; defaults to 1 in production, off otherwise.
+const trustProxy = process.env.TRUST_PROXY ?? (process.env.NODE_ENV === 'production' ? '1' : '0');
+const trustProxyHops = Number(trustProxy);
+if (Number.isInteger(trustProxyHops) && trustProxyHops > 0) {
+    app.set('trust proxy', trustProxyHops);
+}
+
 if (process.env.CORS_ORIGIN) {
     const origins = process.env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean);
     app.use(cors({
@@ -23,6 +32,12 @@ if (process.env.CORS_ORIGIN) {
 }
 
 app.use(express.json({ limit: '1mb' }));
+// Express 5 leaves req.body undefined when no JSON body is sent; normalise it so controllers
+// can destructure safely instead of throwing a TypeError.
+app.use((req, _res, next) => {
+    if (req.body === undefined) req.body = {};
+    next();
+});
 app.use(cookieParser());
 
 app.get('/health', (_req, res) => {

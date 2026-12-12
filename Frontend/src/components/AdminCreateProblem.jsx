@@ -13,7 +13,7 @@ const problemSchema = z.object({
     z.object({
       input: z.string().min(1, 'Input is required'),
       output: z.string().min(1, 'Output is required'),
-      explanation: z.string().min(1, 'Explanation is required')
+      explanation: z.string().optional() // backend stores '' when omitted
     })
   ).min(1, 'At least one visible test case required'),
   hiddenTestCases: z.array(
@@ -65,7 +65,7 @@ function AdminCreateProblem() {
     try {
       const { data } = await axiosClient.post('/userProblem/create', formData);
       alert(data.message);
-      if (!data.error) navigate('/');
+      if (!data.error) navigate('/admin');
     } catch (err) {
       alert(`Error: ${err.response?.data?.message || err.message}`);
     }

@@ -84,4 +84,31 @@ const getBatchResult = async (tokens) => {
     throw new Error('Judge0 took too long to process the submission');
 };
 
-module.exports = { getLanguageId, submitBatch, getBatchResult };
+// Judge0 rejects batches larger than 20 submissions (MAX_SUBMISSION_BATCH_SIZE).
+const JUDGE0_MAX_BATCH = 20;
+
+const chunk = (items, size) => {
+    const chunks = [];
+    for (let i = 0; i < items.length; i += size) {
+        chunks.push(items.slice(i, i + size));
+    }
+    return chunks;
+};
+
+// Runs any number of submissions and returns results in the same order.
+// All chunks are submitted first so Judge0 works on them in parallel, then each is polled.
+const runBatch = async (submissions) => {
+    const tokenChunks = [];
+    for (const part of chunk(submissions, JUDGE0_MAX_BATCH)) {
+        const batchTokens = await submitBatch(part);
+        tokenChunks.push(batchTokens.map((obj) => obj.token));
+    }
+
+    const results = [];
+    for (const tokens of tokenChunks) {
+        results.push(...await getBatchResult(tokens));
+    }
+    return results;
+};
+
+module.exports = { getLanguageId, runBatch, JUDGE0_MAX_BATCH };

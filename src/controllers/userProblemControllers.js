@@ -1,9 +1,10 @@
-const { getLanguageId, submitBatch, getBatchResult } = require('../utils/userProblemUtils');
+const { getLanguageId, runBatch } = require('../utils/userProblemUtils');
 const Problem = require('../models/problem');
 const User = require('../models/user');
 const Submission = require('../models/submission');
 const SolutionVideo = require('../models/solutionVideo');
 const redisClient = require('../config/redis');
+const { destroyVideoAsset } = require('../config/cloudinary');
 
 const PROBLEMS_CACHE_KEY = 'cache:problems:all';
 
@@ -44,9 +45,7 @@ const validateReferenceSolutions = async (problemPayload) => {
         err.status = 400;
         throw err;
     }
-    const batchTokens = await submitBatch(submissions);
-    const tokens = batchTokens.map((obj) => obj.token);
-    const batchResult = await getBatchResult(tokens);
+    const batchResult = await runBatch(submissions);
     return batchResult.every((obj) => obj.status_id === 3);
 };
 
@@ -137,6 +136,8 @@ const deleteProblem = async (req, res) => {
         }
 
         await Submission.deleteMany({ problemId });
+        const videos = await SolutionVideo.find({ problemId }).select('publicId');
+        await Promise.all(videos.map((v) => destroyVideoAsset(v.publicId)));
         await SolutionVideo.deleteMany({ problemId });
         await User.updateMany({ problemsSolved: problemId }, { $pull: { problemsSolved: problemId } });
         await invalidateProblemCaches(problemId);

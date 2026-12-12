@@ -1,7 +1,7 @@
 const Problem = require('../models/problem');
 const Submission = require('../models/submission');
 const User = require('../models/user');
-const { getLanguageId, submitBatch, getBatchResult } = require('../utils/userProblemUtils');
+const { getLanguageId, runBatch } = require('../utils/userProblemUtils');
 const redisClient = require('../config/redis');
 
 const SUPPORTED_LANGUAGES = ['cpp', 'java', 'javascript'];
@@ -47,6 +47,8 @@ const summarizeResults = (batchResult) => {
 };
 
 const submitProblem = async (req, res) => {
+    // Declared outside try so the catch block can close out a half-finished submission.
+    let submissionResult = null;
     try {
         const userId = req.result._id;
         const problemId = req.params.id;
@@ -71,7 +73,7 @@ const submitProblem = async (req, res) => {
             return res.status(400).json({ message: 'Problem has no hidden test cases configured' });
         }
 
-        const submissionResult = await Submission.create({
+        submissionResult = await Submission.create({
             userId,
             problemId,
             code,
@@ -82,9 +84,7 @@ const submitProblem = async (req, res) => {
 
         const languageId = getLanguageId(language);
         const submissions = buildTestCases(problem.hiddenTestCases, languageId, code);
-        const batchTokens = await submitBatch(submissions);
-        const tokens = batchTokens.map((obj) => obj.token);
-        const batchResult = await getBatchResult(tokens);
+        const batchResult = await runBatch(submissions);
 
         const summary = summarizeResults(batchResult);
         submissionResult.status = summary.status;
@@ -119,6 +119,15 @@ const submitProblem = async (req, res) => {
         });
     } catch (err) {
         console.error('Submit problem error:', err.message);
+        if (submissionResult && submissionResult.status === 'pending') {
+            try {
+                submissionResult.status = 'error';
+                submissionResult.errorMessage = err.message || 'Judging failed';
+                await submissionResult.save();
+            } catch (saveErr) {
+                console.error('Failed to mark submission as errored:', saveErr.message);
+            }
+        }
         return res.status(500).json({ message: err.message || 'Failed to submit code' });
     }
 };
@@ -148,9 +157,7 @@ const runProblem = async (req, res) => {
 
         const languageId = getLanguageId(language);
         const submissions = buildTestCases(problem.visibleTestCases, languageId, code);
-        const batchTokens = await submitBatch(submissions);
-        const tokens = batchTokens.map((obj) => obj.token);
-        const batchResult = await getBatchResult(tokens);
+        const batchResult = await runBatch(submissions);
 
         let runtime = 0;
         let memory = 0;

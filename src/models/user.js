@@ -47,7 +47,8 @@ userSchema.post('findOneAndDelete', async function (user) {
     try {
         if (user?._id) {
             await mongoose.model('submission').deleteMany({ userId: user._id });
-            await mongoose.model('solutionVideo').deleteMany({ userId: user._id });
+            // Solution videos are intentionally kept: they belong to the problem, not to the
+            // admin who uploaded them, so deleting that admin's account shouldn't remove them.
         }
     } catch (err) {
         console.error('User cleanup error:', err.message);

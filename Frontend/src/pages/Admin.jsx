@@ -42,7 +42,7 @@ function Admin() {
   ];
 
   return (
-    <div className="min-h-screen bg-base-200">
+    <div>
       <div className="container mx-auto px-4 py-8">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-base-content mb-4">Admin Panel</h1>

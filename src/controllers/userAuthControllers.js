@@ -5,17 +5,21 @@ const bcrypt = require('bcrypt');
 const redisClient = require('../config/redis');
 const validator = require('validator');
 
-const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-    maxAge: 1000 * 60 * 60, // 1 hour
-};
+// SameSite=None is only needed when the frontend lives on a different site than the API.
+// For single-service deploys set COOKIE_SAMESITE=lax, which also blocks cross-site request forgery.
+const isProduction = process.env.NODE_ENV === 'production';
+const sameSite = (process.env.COOKIE_SAMESITE || (isProduction ? 'none' : 'lax')).toLowerCase();
 
 const clearCookieOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    // Browsers reject SameSite=None cookies that aren't Secure.
+    secure: isProduction || sameSite === 'none',
+    sameSite,
+};
+
+const cookieOptions = {
+    ...clearCookieOptions,
+    maxAge: 1000 * 60 * 60, // 1 hour
 };
 
 const buildUserPayload = (person) => ({

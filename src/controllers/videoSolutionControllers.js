@@ -1,16 +1,10 @@
-const cloudinary = require('cloudinary').v2;
+const mongoose = require('mongoose');
 const Problem = require('../models/problem');
 const SolutionVideo = require('../models/solutionVideo');
-
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
-});
+const { cloudinary, isCloudinaryConfigured, videoFolderFor, destroyVideoAsset } = require('../config/cloudinary');
 
 const ensureCloudinaryConfig = () => {
-    const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
-    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+    if (!isCloudinaryConfigured()) {
         const err = new Error('Cloudinary is not configured');
         err.status = 500;
         throw err;
@@ -28,7 +22,7 @@ const generateUploadSignature = async (req, res) => {
         }
 
         const timestamp = Math.round(new Date().getTime() / 1000);
-        const publicId = `leetcode-solutions/${problemId}/${timestamp}`;
+        const publicId = `${videoFolderFor(problemId)}${timestamp}`;
 
         const uploadParams = {
             timestamp,
@@ -54,11 +48,19 @@ const generateUploadSignature = async (req, res) => {
 const saveVideoMetadata = async (req, res) => {
     try {
         ensureCloudinaryConfig();
-        const { problemId, publicId, secureUrl, duration } = req.body;
+        const { problemId, publicId } = req.body;
         const userId = req.result._id;
 
-        if (!problemId || !publicId || !secureUrl) {
-            return res.status(400).json({ error: 'problemId, publicId, and secureUrl are required' });
+        if (!problemId || !publicId) {
+            return res.status(400).json({ error: 'problemId and publicId are required' });
+        }
+        if (!mongoose.isValidObjectId(problemId)) {
+            return res.status(400).json({ error: 'Invalid problemId' });
+        }
+        // The signed upload put the video under this problem's folder; anything else is
+        // either a mistake or an attempt to attach some other asset to this problem.
+        if (typeof publicId !== 'string' || !publicId.startsWith(videoFolderFor(problemId))) {
+            return res.status(400).json({ error: 'publicId does not belong to this problem' });
         }
 
         const problem = await Problem.findById(problemId).select('_id');
@@ -70,22 +72,21 @@ const saveVideoMetadata = async (req, res) => {
         if (!cloudinaryResource) {
             return res.status(400).json({ error: 'Video not found on Cloudinary' });
         }
+        // URL and duration come from Cloudinary itself, not the client.
+        const secureUrl = cloudinaryResource.secure_url;
+        const duration = cloudinaryResource.duration || 0;
 
         // Enforce one video per problem: replace existing record (and delete old asset)
         const existingVideo = await SolutionVideo.findOne({ problemId });
         if (existingVideo) {
             if (existingVideo.publicId !== publicId) {
-                try {
-                    await cloudinary.uploader.destroy(existingVideo.publicId, { resource_type: 'video', invalidate: true });
-                } catch (destroyErr) {
-                    console.error('Failed to delete old Cloudinary asset:', destroyErr.message);
-                }
+                await destroyVideoAsset(existingVideo.publicId);
             }
             existingVideo.userId = userId;
             existingVideo.publicId = publicId;
             existingVideo.secureUrl = secureUrl;
             existingVideo.thumbnailUrl = cloudinary.url(`${cloudinaryResource.public_id}.jpg`, { resource_type: 'video' });
-            existingVideo.duration = cloudinaryResource.duration || duration || 0;
+            existingVideo.duration = duration;
             await existingVideo.save();
 
             return res.status(200).json({
@@ -106,7 +107,7 @@ const saveVideoMetadata = async (req, res) => {
             publicId,
             secureUrl,
             thumbnailUrl,
-            duration: cloudinaryResource.duration || duration || 0,
+            duration,
         });
 
         return res.status(201).json({
@@ -137,7 +138,7 @@ const deleteVideo = async (req, res) => {
             return res.status(404).json({ error: 'Video not found' });
         }
 
-        await cloudinary.uploader.destroy(video.publicId, { resource_type: 'video', invalidate: true });
+        await destroyVideoAsset(video.publicId);
         return res.status(200).json({ message: 'Video deleted successfully' });
     } catch (err) {
         console.error('Delete video error:', err.message);

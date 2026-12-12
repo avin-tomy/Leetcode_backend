@@ -56,12 +56,22 @@ const authSlice = createSlice({
   initialState: {
     user: null,
     isAuthenticated: false,
-    loading: true, // start true so we don't flash protected routes
+    // True only until the first checkAuth settles. App shows a full-screen
+    // spinner on this flag alone, so login/register requests don't unmount the page.
+    initializing: true,
+    loading: false,
     error: null
   },
   reducers: {
     clearAuthError: (state) => {
       state.error = null;
+    },
+    // The server rejected our cookie (expired or revoked): drop the local session so the
+    // router sends the user back to login instead of leaving a broken, "logged in" UI.
+    sessionExpired: (state) => {
+      state.user = null;
+      state.isAuthenticated = false;
+      state.loading = false;
     }
   },
   extraReducers: (builder) => {
@@ -106,11 +116,13 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(checkAuth.fulfilled, (state, action) => {
+        state.initializing = false;
         state.loading = false;
         state.isAuthenticated = !!action.payload;
         state.user = action.payload;
       })
       .addCase(checkAuth.rejected, (state) => {
+        state.initializing = false;
         state.loading = false;
         state.error = null; // not an "error" to display on login screen
         state.isAuthenticated = false;
@@ -137,6 +149,6 @@ const authSlice = createSlice({
   }
 });
 
-export const { clearAuthError } = authSlice.actions;
+export const { clearAuthError, sessionExpired } = authSlice.actions;
 export { registerUser, loginUser, checkAuth, logoutUser };
 export default authSlice.reducer;
