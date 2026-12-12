@@ -1,120 +1,70 @@
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate, NavLink } from 'react-router';
-import { useState, useEffect } from 'react';
+import { Link } from 'react-router';
+import { CircleX, Lock, Mail } from 'lucide-react';
 import { loginUser, clearAuthError } from '../authSlice';
+import AuthLayout from '../components/AuthLayout';
+import { TextField, PasswordToggle } from '../components/TextField';
 
 const loginSchema = z.object({
-  emailId: z.string().email("Invalid Email"),
-  password: z.string().min(8, "Password must be at least 8 characters")
+  emailId: z.string().trim().email('Enter a valid email address'),
+  password: z.string().min(1, 'Password is required'),
 });
 
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
-
+  const { loading, error } = useSelector((state) => state.auth);
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(loginSchema) });
 
   useEffect(() => {
     dispatch(clearAuthError());
   }, [dispatch]);
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/');
-    }
-  }, [isAuthenticated, navigate]);
-
-  const onSubmit = (data) => {
-    dispatch(loginUser(data));
-  };
+  // Redirect after login is handled by the /login route in App.jsx.
+  const onSubmit = (data) => dispatch(loginUser(data));
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-base-200">
-      <div className="card w-96 bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h2 className="card-title justify-center text-3xl mb-6">CodeLab</h2>
-          {error && (
-            <div className="alert alert-error mb-4">
-              <span>{error}</span>
-            </div>
-          )}
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="form-control">
-              <label className="label mb-1">
-                <span className="label-text">Email</span>
-              </label>
-              <input
-                type="email"
-                placeholder="john@example.com"
-                className={`input input-bordered w-full ${errors.emailId && 'input-error'}`}
-                {...register('emailId')}
-              />
-              {errors.emailId && (
-                <span className="text-error">{errors.emailId.message}</span>
-              )}
-            </div>
-
-            <div className="form-control mt-4">
-              <label className="label mb-1">
-                <span className="label-text">Password</span>
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  className={`input input-bordered w-full pr-10 ${errors.password && 'input-error'}`}
-                  {...register('password')}
-                />
-                <button
-                  type="button"
-                  className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                    </svg>
-                  ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <span className="text-error">{errors.password.message}</span>
-              )}
-            </div>
-
-            <div className="form-control mt-8 flex justify-center">
-              <button
-                type="submit"
-                className={`btn btn-primary ${loading ? 'loading' : ''}`}
-                disabled={loading}
-              >
-                Login
-              </button>
-            </div>
-          </form>
-
-          <div className="text-center mt-6">
-            <span className="text-sm">
-              Don&apos;t have an account?{' '}
-              <NavLink to="/signup" className="link link-primary">
-                Sign Up
-              </NavLink>
-            </span>
-          </div>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Log in to pick up where you left off."
+      footer={<>New to CodeLab? <Link to="/signup" className="link link-primary font-medium no-underline hover:underline">Create an account</Link></>}
+    >
+      {error && (
+        <div role="alert" className="alert alert-error alert-soft mb-6 text-sm">
+          <CircleX size={18} />
+          <span>{error}</span>
         </div>
-      </div>
-    </div>
+      )}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <TextField
+          label="Email"
+          icon={Mail}
+          type="email"
+          placeholder="you@example.com"
+          autoComplete="email"
+          error={errors.emailId?.message}
+          {...register('emailId')}
+        />
+        <TextField
+          label="Password"
+          icon={Lock}
+          type={showPassword ? 'text' : 'password'}
+          placeholder="Enter your password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          trailing={<PasswordToggle visible={showPassword} onToggle={() => setShowPassword((v) => !v)} />}
+          {...register('password')}
+        />
+        <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+          {loading && <span className="loading loading-spinner loading-sm" />}
+          Log in
+        </button>
+      </form>
+    </AuthLayout>
   );
 }
 

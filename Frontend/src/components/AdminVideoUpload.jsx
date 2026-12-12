@@ -1,22 +1,45 @@
-import { useParams } from "react-router";
-import { useState } from "react";
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { useForm, useWatch } from 'react-hook-form';
 import axios from 'axios';
+import { CircleCheck, CircleX, CloudUpload, Film } from 'lucide-react';
 import axiosClient from '../utils/axios';
+import { formatDuration } from '../utils/problemMeta';
+import PageHeader from './PageHeader';
+
+const MAX_SIZE = 100 * 1024 * 1024;
+
+const formatFileSize = (bytes) => {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  return `${parseFloat((bytes / 1024 ** i).toFixed(1))} ${units[i]}`;
+};
 
 function AdminVideoUpload() {
   const { problemId } = useParams();
+  const [problemTitle, setProblemTitle] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadedVideo, setUploadedVideo] = useState(null);
+  const [dragging, setDragging] = useState(false);
 
-  const { register, handleSubmit, watch, formState: { errors }, reset, setError, clearErrors } = useForm();
-  const selectedFile = watch('videoFile')?.[0];
+  const { register, handleSubmit, control, setValue, formState: { errors }, reset, setError, clearErrors } = useForm();
+  const selectedFile = useWatch({ control, name: 'videoFile' })?.[0];
+
+  useEffect(() => {
+    let cancelled = false;
+    axiosClient.get(`/userProblem/fetch/${problemId}`)
+      .then(({ data }) => { if (!cancelled) setProblemTitle(data.title); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [problemId]);
 
   const onSubmit = async (data) => {
     const file = data.videoFile[0];
     setUploading(true);
     setUploadProgress(0);
+    setUploadedVideo(null);
     clearErrors();
 
     try {
@@ -34,17 +57,13 @@ function AdminVideoUpload() {
         headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (progressEvent) => {
           const total = progressEvent.total || file.size;
-          const progress = Math.round((progressEvent.loaded * 100) / total);
-          setUploadProgress(progress);
-        }
+          setUploadProgress(Math.round((progressEvent.loaded * 100) / total));
+        },
       });
 
-      const cloudinaryResult = uploadResponse.data;
       const metadataResponse = await axiosClient.post('/videoSolution/save', {
         problemId,
-        publicId: cloudinaryResult.public_id,
-        secureUrl: cloudinaryResult.secure_url,
-        duration: cloudinaryResult.duration,
+        publicId: uploadResponse.data.public_id,
       });
 
       setUploadedVideo(metadataResponse.data.videoSolution);
@@ -53,106 +72,97 @@ function AdminVideoUpload() {
       console.error('Upload error: ', err);
       setError('root', {
         type: 'manual',
-        message: err.response?.data?.error || err.response?.data?.message || 'Upload failed. Please try again.'
+        message: err.response?.data?.error || err.response?.data?.message || 'Upload failed. Please try again.',
       });
     } finally {
       setUploading(false);
-      setUploadProgress(0);
     }
   };
 
-  const formatFileSize = (bytes) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
-
-  const formatDuration = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  const onDrop = (e) => {
+    e.preventDefault();
+    setDragging(false);
+    if (uploading || !e.dataTransfer.files?.length) return;
+    setValue('videoFile', e.dataTransfer.files, { shouldValidate: true });
   };
 
   return (
-    <div className="max-w-md mx-auto p-6">
-      <div className="card bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h2 className="card-title">Upload Video</h2>
+    <div className="mx-auto max-w-2xl">
+      <PageHeader backTo="/admin/video" backLabel="Video solutions" title="Upload video solution" description={problemTitle ? `For "${problemTitle}"` : 'Upload an editorial video for this problem.'} />
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div className="form-control w-full">
-              <label className="label"><span className="label-text">Choose video file</span></label>
-              <input
-                type="file"
-                accept="video/*"
-                {...register('videoFile', {
-                  required: 'Please select a video file',
-                  validate: {
-                    isVideo: (files) => {
-                      if (!files || !files[0]) return 'Please select a video file';
-                      const file = files[0];
-                      return file.type.startsWith('video/') || 'Please select a valid video file';
-                    },
-                    fileSize: (files) => {
-                      if (!files || !files[0]) return true;
-                      const file = files[0];
-                      const maxSize = 100 * 1024 * 1024;
-                      return file.size <= maxSize || 'File size must be less than 100MB';
-                    }
-                  }
-                })}
-                className={`file-input file-input-bordered w-full ${errors.videoFile ? 'file-input-error' : ''}`}
-                disabled={uploading}
-              />
-              {errors.videoFile && (
-                <label className="label"><span className="label-text-alt text-error">{errors.videoFile.message}</span></label>
-              )}
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 rounded-box border border-base-300 bg-base-100 p-6">
+        <label
+          onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={onDrop}
+          className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-box border-2 border-dashed p-10 text-center transition-colors ${
+            dragging ? 'border-primary bg-primary/5' : errors.videoFile ? 'border-error/60' : 'border-base-300 hover:border-primary/60'
+          } ${uploading ? 'pointer-events-none opacity-60' : ''}`}
+        >
+          <span className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary"><CloudUpload size={22} /></span>
+          <span>
+            <span className="font-medium text-primary">Choose a video</span> or drag it here
+            <span className="mt-1 block text-xs text-base-content/55">MP4, MOV or WebM, up to 100 MB</span>
+          </span>
+          <input
+            type="file"
+            accept="video/*"
+            className="sr-only"
+            disabled={uploading}
+            {...register('videoFile', {
+              validate: {
+                required: (files) => (files && files[0]) || 'Please select a video file',
+                isVideo: (files) => !files?.[0] || files[0].type.startsWith('video/') || 'Please select a valid video file',
+                fileSize: (files) => !files?.[0] || files[0].size <= MAX_SIZE || 'File size must be less than 100 MB',
+              },
+            })}
+          />
+        </label>
+        {errors.videoFile && <p className="-mt-2 text-sm text-error">{errors.videoFile.message}</p>}
+
+        {selectedFile && (
+          <div className="flex items-center gap-3 rounded-box border border-base-300 bg-base-200/50 p-3">
+            <span className="grid size-10 place-items-center rounded-lg bg-base-300 text-base-content/70"><Film size={18} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{selectedFile.name}</span>
+              <span className="block text-xs text-base-content/55">{formatFileSize(selectedFile.size)}</span>
+            </span>
+          </div>
+        )}
+
+        {uploading && (
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span>{uploadProgress < 100 ? 'Uploading…' : 'Processing…'}</span>
+              <span className="tabular-nums">{uploadProgress}%</span>
             </div>
+            <progress className="progress progress-primary w-full" value={uploadProgress} max="100" />
+          </div>
+        )}
 
-            {selectedFile && (
-              <div className="alert alert-info">
-                <div>
-                  <h3 className="font-bold">Selected File:</h3>
-                  <p className="text-sm">{selectedFile.name}</p>
-                  <p className="text-sm">Size: {formatFileSize(selectedFile.size)}</p>
-                </div>
-              </div>
-            )}
+        {errors.root && (
+          <div role="alert" className="alert alert-error alert-soft"><CircleX size={18} /><span>{errors.root.message}</span></div>
+        )}
 
-            {uploading && (
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Uploading...</span>
-                  <span>{uploadProgress}%</span>
-                </div>
-                <progress className="progress progress-primary w-full" value={uploadProgress} max="100"></progress>
-              </div>
-            )}
-
-            {errors.root && (
-              <div className="alert alert-error"><span>{errors.root.message}</span></div>
-            )}
-
-            {uploadedVideo && (
-              <div className="alert alert-success">
-                <div>
-                  <h3 className="font-bold">Upload Successful!</h3>
-                  <p className="text-sm">Duration: {formatDuration(uploadedVideo.duration)}</p>
-                  <p className="text-sm">Uploaded: {new Date(uploadedVideo.uploadedAt).toLocaleString()}</p>
-                </div>
-              </div>
-            )}
-
-            <div className="card-actions justify-end">
-              <button type="submit" disabled={uploading} className={`btn btn-primary ${uploading ? 'loading' : ''}`}>
-                {uploading ? 'Uploading...' : 'Upload Video'}
-              </button>
+        {uploadedVideo && (
+          <div role="status" className="alert alert-success alert-soft">
+            <CircleCheck size={18} />
+            <div>
+              <h3 className="font-semibold">Upload successful</h3>
+              <p className="text-sm">Duration {formatDuration(uploadedVideo.duration)} · {new Date(uploadedVideo.uploadedAt).toLocaleString()}</p>
             </div>
-          </form>
+            <Link to={`/problem/${problemId}`} className="btn btn-sm">View problem</Link>
+          </div>
+        )}
+
+        <div className="flex justify-end gap-3">
+          <Link to="/admin/video" className="btn btn-ghost">Cancel</Link>
+          <button type="submit" disabled={uploading} className="btn btn-primary">
+            {uploading && <span className="loading loading-spinner loading-sm" />}
+            {uploading ? 'Uploading…' : 'Upload video'}
+          </button>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

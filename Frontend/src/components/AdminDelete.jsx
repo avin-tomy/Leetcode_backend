@@ -1,105 +1,60 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { CircleCheck, CircleX, Trash2 } from 'lucide-react';
 import axiosClient from '../utils/axios';
+import { useProblems } from '../utils/useProblems';
+import PageHeader from './PageHeader';
+import AdminProblemTable from './AdminProblemTable';
+import ConfirmDialog from './ConfirmDialog';
 
 function AdminDelete() {
-  const [problems, setProblems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null); // failed to load the list: nothing to show
-  const [actionError, setActionError] = useState(null); // a single delete failed: keep the table
+  const { problems, setProblems, loading, error } = useProblems();
+  const [target, setTarget] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
 
-  const fetchProblems = async () => {
+  const confirmDelete = async () => {
+    setBusy(true);
     try {
-      setLoading(true);
-      const { data } = await axiosClient.get('/userProblem/fetchAll');
-      setProblems(Array.isArray(data) ? data : []);
-      setError(null);
+      await axiosClient.delete(`/userProblem/delete/${target._id}`);
+      setProblems((prev) => prev.filter((p) => p._id !== target._id));
+      setNotice({ type: 'success', text: `"${target.title}" was deleted.` });
     } catch (err) {
-      setError('Failed to fetch problems');
       console.error(err);
+      setNotice({ type: 'error', text: err.response?.data?.message || 'Failed to delete problem' });
     } finally {
-      setLoading(false);
+      setBusy(false);
+      setTarget(null);
     }
   };
-
-  const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this problem?')) return;
-
-    setActionError(null);
-    try {
-      await axiosClient.delete(`/userProblem/delete/${id}`);
-      setProblems((prev) => prev.filter((problem) => problem._id !== id));
-    } catch (err) {
-      setActionError(err.response?.data?.message || 'Failed to delete problem');
-      console.error(err);
-    }
-  };
-
-  useEffect(() => {
-    fetchProblems();
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <span className="loading loading-spinner loading-lg"></span>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="alert alert-error shadow-lg my-4">
-        <div><span>{error}</span></div>
-      </div>
-    );
-  }
 
   return (
-    <div className="container mx-auto p-4">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Delete Problems</h1>
-      </div>
-
-      {actionError && (
-        <div role="alert" className="alert alert-error mb-4">
-          <span>{actionError}</span>
-          <button className="btn btn-sm btn-ghost" onClick={() => setActionError(null)}>Dismiss</button>
+    <>
+      <PageHeader backTo="/admin" backLabel="Admin panel" title="Delete problems" description="Deleting a problem also removes its submissions and video solution." />
+      {notice && (
+        <div role="alert" className={`alert alert-soft mb-4 ${notice.type === 'success' ? 'alert-success' : 'alert-error'}`}>
+          {notice.type === 'success' ? <CircleCheck size={18} /> : <CircleX size={18} />}
+          <span>{notice.text}</span>
+          <button type="button" className="btn btn-ghost btn-xs" onClick={() => setNotice(null)}>Dismiss</button>
         </div>
       )}
-
-      <div className="overflow-x-auto">
-        <table className="table table-zebra w-full">
-          <thead>
-            <tr>
-              <th className="w-1/12">#</th>
-              <th className="w-4/12">Title</th>
-              <th className="w-2/12">Difficulty</th>
-              <th className="w-3/12">Topic</th>
-              <th className="w-2/12">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {problems.map((problem, index) => (
-              <tr key={problem._id}>
-                <td>{index + 1}</td>
-                <td>{problem.title}</td>
-                <td>
-                  <span className={`badge ${problem.difficulty === 'easy' ? 'badge-success' : problem.difficulty === 'medium' ? 'badge-warning' : 'badge-error'}`}>
-                    {problem.difficulty}
-                  </span>
-                </td>
-                <td><span className="badge badge-outline">{problem.topic}</span></td>
-                <td>
-                  <button onClick={() => handleDelete(problem._id)} className="btn btn-sm btn-error">
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <AdminProblemTable
+        problems={problems}
+        loading={loading}
+        error={error}
+        renderActions={(p) => (
+          <button type="button" className="btn btn-error btn-soft btn-sm" onClick={() => setTarget(p)}><Trash2 size={14} /> Delete</button>
+        )}
+      />
+      <ConfirmDialog
+        open={Boolean(target)}
+        title="Delete this problem?"
+        message={`"${target?.title}" and all of its submissions will be permanently deleted. This can't be undone.`}
+        confirmLabel="Delete problem"
+        busy={busy}
+        onConfirm={confirmDelete}
+        onCancel={() => setTarget(null)}
+      />
+    </>
   );
 }
 
