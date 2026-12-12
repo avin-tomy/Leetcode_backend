@@ -9,7 +9,15 @@ const JUDGE0_LANGUAGE_IDS = {
 
 const SUPPORTED_LANGUAGES = Object.keys(JUDGE0_LANGUAGE_IDS);
 
+// File name Judge0 saves each language's source as; compiler errors and stack traces refer to it.
+const JUDGE0_SOURCE_FILES = {
+    cpp: 'main.cpp',
+    java: 'Main.java',
+    javascript: 'script.js',
+    python: 'script.py',
+};
+
 // Accepted spellings that map onto a supported language.
 const LANGUAGE_ALIASES = { 'c++': 'cpp', js: 'javascript', py: 'python', python3: 'python' };
 
-module.exports = { JUDGE0_LANGUAGE_IDS, SUPPORTED_LANGUAGES, LANGUAGE_ALIASES };
+module.exports = { JUDGE0_LANGUAGE_IDS, JUDGE0_SOURCE_FILES, SUPPORTED_LANGUAGES, LANGUAGE_ALIASES };

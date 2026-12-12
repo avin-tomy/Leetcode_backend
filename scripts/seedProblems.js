@@ -10,7 +10,11 @@
 //                                     (uses your JUDGE0_API_KEY quota: languages × test cases submissions).
 //
 // Problems are owned by SEED_ADMIN_EMAIL if set, otherwise by the oldest admin account.
-// Each problem folder holds problem.json plus starter.* and solution.* for every supported language.
+// Each problem folder holds problem.json plus, for every supported language:
+//   starter.*   what users see in the editor (e.g. an empty `class Solution`)
+//   solution.*  the reference solution, written the same way as user code
+//   driver.*    optional hidden wrapper (imports, helper classes, main) containing a
+//               @@USER_CODE@@ line where user code is inserted. Without it the code runs as-is.
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 
@@ -18,6 +22,7 @@ const fs = require('fs');
 const os = require('os');
 const { spawnSync } = require('child_process');
 const { SUPPORTED_LANGUAGES } = require('../src/config/languages');
+const { assembleSource, validateDrivers } = require('../src/utils/codeAssembly');
 
 const PROBLEMS_DIR = path.join(__dirname, 'problems');
 const EXTENSIONS = { cpp: 'cpp', java: 'java', python: 'py', javascript: 'js' };
@@ -41,10 +46,10 @@ const loadProblems = () => {
         .map((slug) => {
             const dir = path.join(PROBLEMS_DIR, slug);
             const meta = JSON.parse(fs.readFileSync(path.join(dir, 'problem.json'), 'utf8'));
+            const fileFor = (kind, language) => path.join(dir, `${kind}.${EXTENSIONS[language]}`);
             const read = (kind, language) => {
-                const file = path.join(dir, `${kind}.${EXTENSIONS[language]}`);
-                if (!fs.existsSync(file)) throw new Error(`${slug}: missing ${kind}.${EXTENSIONS[language]}`);
-                return fs.readFileSync(file, 'utf8');
+                if (!fs.existsSync(fileFor(kind, language))) throw new Error(`${slug}: missing ${kind}.${EXTENSIONS[language]}`);
+                return fs.readFileSync(fileFor(kind, language), 'utf8');
             };
             return {
                 slug,
@@ -57,6 +62,9 @@ const loadProblems = () => {
                     hiddenTestCases: meta.hiddenTestCases,
                     initialCode: SUPPORTED_LANGUAGES.map((language) => ({ language, templateCode: read('starter', language) })),
                     referenceSolution: SUPPORTED_LANGUAGES.map((language) => ({ language, completeCode: read('solution', language) })),
+                    driverCode: SUPPORTED_LANGUAGES
+                        .filter((language) => fs.existsSync(fileFor('driver', language)))
+                        .map((language) => ({ language, code: read('driver', language) })),
                 },
             };
         });
@@ -103,7 +111,7 @@ const checkLocally = (problems) => {
             const problems_ = [];
             // Reference solution must pass every test.
             const solution = payload.referenceSolution.find((s) => s.language === language).completeCode;
-            const built = prepare(language, solution);
+            const built = prepare(language, assembleSource(payload.driverCode, language, solution).source);
             if (built.compileError) {
                 problems_.push(`solution does not compile:\n${built.compileError}`);
             } else {
@@ -120,7 +128,7 @@ const checkLocally = (problems) => {
 
             // Starter must compile and run cleanly (its answer is expected to be wrong).
             const starter = payload.initialCode.find((s) => s.language === language).templateCode;
-            const starterBuilt = prepare(language, starter);
+            const starterBuilt = prepare(language, assembleSource(payload.driverCode, language, starter).source);
             if (starterBuilt.compileError) {
                 problems_.push(`starter does not compile:\n${starterBuilt.compileError}`);
             } else {
@@ -147,8 +155,9 @@ const verifyOnJudge0 = async ({ payload }) => {
     const { getLanguageId, runBatch } = require('../src/utils/userProblemUtils');
     const submissions = [];
     for (const { language, completeCode } of payload.referenceSolution) {
+        const { source } = assembleSource(payload.driverCode, language, completeCode);
         for (const test of [...payload.visibleTestCases, ...payload.hiddenTestCases]) {
-            submissions.push({ language_id: getLanguageId(language), source_code: completeCode, stdin: test.input, expected_output: test.output });
+            submissions.push({ language_id: getLanguageId(language), source_code: source, stdin: test.input, expected_output: test.output });
         }
     }
     const results = await runBatch(submissions);
@@ -226,6 +235,8 @@ const main = async () => {
         if (!payload.visibleTestCases?.length || !payload.hiddenTestCases?.length) {
             throw new Error(`${slug}: needs at least one visible and one hidden test case`);
         }
+        const driverError = validateDrivers(payload.driverCode);
+        if (driverError) throw new Error(`${slug}: ${driverError}`);
     }
 
     if (flag('check')) {

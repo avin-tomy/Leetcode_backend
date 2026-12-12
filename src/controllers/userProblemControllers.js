@@ -5,6 +5,7 @@ const Submission = require('../models/submission');
 const SolutionVideo = require('../models/solutionVideo');
 const redisClient = require('../config/redis');
 const { destroyVideoAsset } = require('../config/cloudinary');
+const { assembleSource, validateDrivers } = require('../utils/codeAssembly');
 
 const PROBLEMS_CACHE_KEY = 'cache:problems:all';
 
@@ -19,17 +20,19 @@ const invalidateProblemCaches = async (problemId) => {
 };
 
 const buildReferenceSubmissions = (problemPayload) => {
-    const { visibleTestCases = [], hiddenTestCases = [], referenceSolution = [] } = problemPayload;
+    const { visibleTestCases = [], hiddenTestCases = [], referenceSolution = [], driverCode = [] } = problemPayload;
     const submissions = [];
 
     for (const solution of referenceSolution) {
         const { language, completeCode } = solution;
         const language_id = getLanguageId(language);
+        // Reference solutions are written like user code, so they run inside the same hidden driver.
+        const { source } = assembleSource(driverCode, language, completeCode);
 
         for (const testCase of [...visibleTestCases, ...hiddenTestCases]) {
             submissions.push({
                 language_id,
-                source_code: completeCode,
+                source_code: source,
                 stdin: testCase.input,
                 expected_output: testCase.output,
             });
@@ -39,6 +42,12 @@ const buildReferenceSubmissions = (problemPayload) => {
 };
 
 const validateReferenceSolutions = async (problemPayload) => {
+    const driverError = validateDrivers(problemPayload.driverCode);
+    if (driverError) {
+        const err = new Error(driverError);
+        err.status = 400;
+        throw err;
+    }
     const submissions = buildReferenceSubmissions(problemPayload);
     if (submissions.length === 0) {
         const err = new Error('Reference solutions and test cases are required');
@@ -53,10 +62,10 @@ const createProblem = async (req, res) => {
     try {
         const {
             title, difficulty, description, visibleTestCases,
-            hiddenTestCases, topic, initialCode, referenceSolution
+            hiddenTestCases, topic, initialCode, referenceSolution, driverCode = []
         } = req.body;
 
-        const payload = { title, difficulty, description, visibleTestCases, hiddenTestCases, topic, initialCode, referenceSolution };
+        const payload = { title, difficulty, description, visibleTestCases, hiddenTestCases, topic, initialCode, referenceSolution, driverCode };
         const isResultGood = await validateReferenceSolutions(payload);
         if (!isResultGood) {
             return res.status(400).json({
@@ -97,10 +106,10 @@ const updateProblem = async (req, res) => {
 
         const {
             title, difficulty, description, visibleTestCases,
-            hiddenTestCases, topic, initialCode, referenceSolution
+            hiddenTestCases, topic, initialCode, referenceSolution, driverCode = []
         } = req.body;
 
-        const payload = { title, difficulty, description, visibleTestCases, hiddenTestCases, topic, initialCode, referenceSolution };
+        const payload = { title, difficulty, description, visibleTestCases, hiddenTestCases, topic, initialCode, referenceSolution, driverCode };
         const isResultGood = await validateReferenceSolutions(payload);
         if (!isResultGood) {
             return res.status(400).json({
@@ -173,8 +182,10 @@ const fetchProblem = async (req, res) => {
         }
 
         if (!problemData) {
+            // driverCode is only loaded for admins (who edit it); the non-admin cache never contains it.
             const problem = await Problem.findById(problemId).select(
                 'title difficulty description visibleTestCases hiddenTestCases topic initialCode referenceSolution'
+                + (isAdmin ? ' driverCode' : '')
             );
             if (!problem) {
                 return res.status(404).json({ message: 'Problem not found' });
@@ -195,6 +206,7 @@ const fetchProblem = async (req, res) => {
         responseData.title = responseData.title || responseData.tittle;
         if (!isAdmin) {
             delete responseData.hiddenTestCases;
+            delete responseData.driverCode;
         }
         if (!isAdmin && !hasSolved) {
             delete responseData.referenceSolution;

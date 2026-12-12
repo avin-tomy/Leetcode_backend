@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleX, Plus, Trash2 } from 'lucide-react';
-import { problemSchema } from '../utils/problemForm';
+import { USER_CODE_MARKER, problemSchema, toPayload } from '../utils/problemForm';
 import { DIFFICULTIES, DIFFICULTY_LABEL, LANGUAGES, LANG_LABELS, TOPICS, TOPIC_LABEL } from '../utils/problemMeta';
 
 function Section({ title, description, action, children }) {
@@ -47,13 +47,13 @@ function ProblemForm({ defaultValues, onSubmit, submitLabel, submittingLabel }) 
   const submit = async (data) => {
     setServerError(null);
     try {
-      await onSubmit(data);
+      await onSubmit(toPayload(data));
     } catch (err) {
       setServerError(err.response?.data?.message || err.message || 'Something went wrong');
     }
   };
 
-  const langHasError = (i) => Boolean(errors.initialCode?.[i] || errors.referenceSolution?.[i]);
+  const langHasError = (i) => Boolean(errors.initialCode?.[i] || errors.referenceSolution?.[i] || errors.driverCode?.[i]);
   const errorCls = (err) => (err ? 'textarea-error' : '');
 
   return (
@@ -140,7 +140,7 @@ function ProblemForm({ defaultValues, onSubmit, submitLabel, submittingLabel }) 
         ))}
       </Section>
 
-      <Section title="Code" description="Starter code for the editor, and a reference solution that must pass every test case.">
+      <Section title="Code" description="What users see in the editor, a reference solution that must pass every test case, and optional hidden driver code.">
         <div role="tablist" className="tabs tabs-box w-fit">
           {LANGUAGES.map((lang, i) => (
             <button
@@ -160,16 +160,27 @@ function ProblemForm({ defaultValues, onSubmit, submitLabel, submittingLabel }) 
         {LANGUAGES.map((lang, i) => (
           <div key={lang} className={activeLang === lang ? 'space-y-3' : 'hidden'}>
             {lang === 'java' && (
-              <p className="text-xs text-base-content/55">Java code must use a public class named <code className="font-mono">Main</code>.</p>
+              <p className="text-xs text-base-content/55">
+                With a driver, users write a non-public <code className="font-mono">class Solution</code>; without one, their code must be a
+                complete program with <code className="font-mono">public class Main</code>.
+              </p>
             )}
             <div className="grid gap-4 lg:grid-cols-2">
-              <Field label="Starter code" error={errors.initialCode?.[i]?.templateCode?.message}>
+              <Field label="Starter code (shown to users)" error={errors.initialCode?.[i]?.templateCode?.message}>
                 <textarea rows={14} spellCheck={false} className={`${mono} ${errorCls(errors.initialCode?.[i])}`} {...register(`initialCode.${i}.templateCode`)} />
               </Field>
               <Field label="Reference solution" error={errors.referenceSolution?.[i]?.completeCode?.message}>
                 <textarea rows={14} spellCheck={false} className={`${mono} ${errorCls(errors.referenceSolution?.[i])}`} {...register(`referenceSolution.${i}.completeCode`)} />
               </Field>
             </div>
+            <Field label="Hidden driver code (optional)" error={errors.driverCode?.[i]?.code?.message}>
+              <p className="text-xs text-base-content/55">
+                Imports, helper classes and a main that read the input, call the user&apos;s code and print the answer. Users never see it.
+                Put <code className="font-mono text-primary">{USER_CODE_MARKER}</code> on its own line (e.g. in a comment) where the user&apos;s code
+                and the reference solution should be inserted. Leave empty to run them as complete programs.
+              </p>
+              <textarea rows={12} spellCheck={false} className={`${mono} ${errorCls(errors.driverCode?.[i])}`} {...register(`driverCode.${i}.code`)} />
+            </Field>
           </div>
         ))}
       </Section>

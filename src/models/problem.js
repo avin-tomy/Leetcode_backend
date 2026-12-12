@@ -44,6 +44,15 @@ const problemSchema = new Schema({
         language: { type: String, required: true, enum: SUPPORTED_LANGUAGES },
         completeCode: { type: String, required: true },
     }],
+    // Hidden per-language wrapper (imports, helper classes, main) that the user's code is inserted
+    // into at run time. Never sent to non-admin users. See src/utils/codeAssembly.js.
+    driverCode: {
+        type: [{
+            language: { type: String, required: true, enum: SUPPORTED_LANGUAGES },
+            code: { type: String, required: true },
+        }],
+        default: [],
+    },
     problemCreator: {
         type: Schema.Types.ObjectId,
         ref: 'user',

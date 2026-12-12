@@ -4,6 +4,7 @@ const User = require('../models/user');
 const { getLanguageId, runBatch } = require('../utils/userProblemUtils');
 const redisClient = require('../config/redis');
 const { SUPPORTED_LANGUAGES } = require('../config/languages');
+const { assembleSource, remapResult } = require('../utils/codeAssembly');
 
 const buildTestCases = (testCases, languageId, sourceCode) => testCases.map((tc) => ({
     language_id: languageId,
@@ -11,6 +12,14 @@ const buildTestCases = (testCases, languageId, sourceCode) => testCases.map((tc)
     stdin: tc.input,
     expected_output: tc.output,
 }));
+
+// Wraps the user's code in the problem's hidden driver, runs it, and maps error line numbers
+// back to the user's code. The stored submission keeps only what the user wrote.
+const judge = async (problem, testCases, language, code) => {
+    const assembled = assembleSource(problem.driverCode, language, code);
+    const batchResult = await runBatch(buildTestCases(testCases, getLanguageId(language), assembled.source));
+    return batchResult.map((result) => remapResult(result, language, assembled));
+};
 
 const summarizeResults = (batchResult) => {
     let testCasesPassed = 0;
@@ -64,7 +73,8 @@ const submitProblem = async (req, res) => {
             return res.status(400).json({ message: 'Unsupported language' });
         }
 
-        const problem = await Problem.findById(problemId).select('hiddenTestCases');
+        const lang = String(language).toLowerCase();
+        const problem = await Problem.findById(problemId).select('hiddenTestCases driverCode');
         if (!problem) {
             return res.status(404).json({ message: 'Problem not found' });
         }
@@ -76,14 +86,12 @@ const submitProblem = async (req, res) => {
             userId,
             problemId,
             code,
-            language: String(language).toLowerCase(),
+            language: lang,
             status: 'pending',
             totalTestCases: problem.hiddenTestCases.length,
         });
 
-        const languageId = getLanguageId(language);
-        const submissions = buildTestCases(problem.hiddenTestCases, languageId, code);
-        const batchResult = await runBatch(submissions);
+        const batchResult = await judge(problem, problem.hiddenTestCases, lang, code);
 
         const summary = summarizeResults(batchResult);
         submissionResult.status = summary.status;
@@ -146,7 +154,8 @@ const runProblem = async (req, res) => {
             return res.status(400).json({ message: 'Unsupported language' });
         }
 
-        const problem = await Problem.findById(problemId).select('visibleTestCases');
+        const lang = String(language).toLowerCase();
+        const problem = await Problem.findById(problemId).select('visibleTestCases driverCode');
         if (!problem) {
             return res.status(404).json({ message: 'Problem not found' });
         }
@@ -154,9 +163,7 @@ const runProblem = async (req, res) => {
             return res.status(400).json({ message: 'Problem has no visible test cases configured' });
         }
 
-        const languageId = getLanguageId(language);
-        const submissions = buildTestCases(problem.visibleTestCases, languageId, code);
-        const batchResult = await runBatch(submissions);
+        const batchResult = await judge(problem, problem.visibleTestCases, lang, code);
 
         let runtime = 0;
         let memory = 0;

@@ -1,6 +1,20 @@
 import { z } from 'zod';
 import { LANGUAGES } from './problemMeta';
 
+// Must match USER_CODE_MARKER in the backend (src/utils/codeAssembly.js).
+export const USER_CODE_MARKER = '@@USER_CODE@@';
+
+const markerCount = (code) => code.split('\n').filter((line) => line.includes(USER_CODE_MARKER)).length;
+
+// Optional per language; when present it must have exactly one marker line.
+const driverBlock = z.object({
+  language: z.enum(LANGUAGES),
+  code: z.string(),
+}).refine((d) => !d.code.trim() || markerCount(d.code) === 1, {
+  message: `Must contain exactly one line with ${USER_CODE_MARKER}`,
+  path: ['code'],
+});
+
 const codeBlock = (key, message) => z.object({
   language: z.enum(LANGUAGES),
   [key]: z.string().trim().min(1, message),
@@ -22,6 +36,7 @@ export const problemSchema = z.object({
   })).min(1, 'At least one hidden test case is required'),
   initialCode: z.array(codeBlock('templateCode', 'Starter code is required')).length(LANGUAGES.length),
   referenceSolution: z.array(codeBlock('completeCode', 'Reference solution is required')).length(LANGUAGES.length),
+  driverCode: z.array(driverBlock).length(LANGUAGES.length),
 });
 
 export const EMPTY_PROBLEM = {
@@ -33,6 +48,7 @@ export const EMPTY_PROBLEM = {
   hiddenTestCases: [{ input: '', output: '' }],
   initialCode: LANGUAGES.map((language) => ({ language, templateCode: '' })),
   referenceSolution: LANGUAGES.map((language) => ({ language, completeCode: '' })),
+  driverCode: LANGUAGES.map((language) => ({ language, code: '' })),
 };
 
 const byLanguage = (items, key) => {
@@ -54,4 +70,11 @@ export const toFormValues = (problem) => ({
     : EMPTY_PROBLEM.hiddenTestCases,
   initialCode: byLanguage(problem.initialCode, 'templateCode'),
   referenceSolution: byLanguage(problem.referenceSolution, 'completeCode'),
+  driverCode: byLanguage(problem.driverCode, 'code'),
+});
+
+// Empty driver boxes mean "run the user's code as a complete program", so they aren't sent.
+export const toPayload = (values) => ({
+  ...values,
+  driverCode: values.driverCode.filter((d) => d.code.trim()),
 });
