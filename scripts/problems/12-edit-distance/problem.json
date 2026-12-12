@@ -1,0 +1,39 @@
+{
+  "title": "Edit Distance",
+  "difficulty": "hard",
+  "topic": "dp",
+  "description": "Given two words, print the minimum number of operations needed to turn word1 into word2.\n\nEach operation is one of:\n• Insert a character\n• Delete a character\n• Replace a character\n\nInput\n• Line 1: word1\n• Line 2: word2\n\nOutput\n• The minimum number of operations\n\nConstraints\n• 1 ≤ length of each word ≤ 500\n• Both words contain only lowercase English letters",
+  "visibleTestCases": [
+    {
+      "input": "horse\nros",
+      "output": "3",
+      "explanation": "horse → rorse (replace h with r) → rose (delete r) → ros (delete e)."
+    },
+    {
+      "input": "intention\nexecution",
+      "output": "5"
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "input": "a\na",
+      "output": "0"
+    },
+    {
+      "input": "abc\nyabd",
+      "output": "2"
+    },
+    {
+      "input": "kitten\nsitting",
+      "output": "3"
+    },
+    {
+      "input": "sunday\nsaturday",
+      "output": "3"
+    },
+    {
+      "input": "abcdef\nazced",
+      "output": "3"
+    }
+  ]
+}

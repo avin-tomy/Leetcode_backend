@@ -1,0 +1,243 @@
+// Seed the problem set in scripts/problems/ into MongoDB.
+//
+//   npm run problems:check            Run every reference solution against every test case locally
+//                                     (needs g++/clang++, javac, python3 and node). No database needed.
+//   npm run problems:seed -- --dry-run Show what would be created/updated, without writing.
+//   npm run problems:seed             Create problems that don't exist yet (matched by title).
+//   npm run problems:seed -- --update Also overwrite existing problems with the same title.
+//   ... --only two-sum                Limit to problem folders whose name contains "two-sum".
+//   ... --judge0                      Also verify reference solutions on Judge0 before writing
+//                                     (uses your JUDGE0_API_KEY quota: languages × test cases submissions).
+//
+// Problems are owned by SEED_ADMIN_EMAIL if set, otherwise by the oldest admin account.
+// Each problem folder holds problem.json plus starter.* and solution.* for every supported language.
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
+const fs = require('fs');
+const os = require('os');
+const { spawnSync } = require('child_process');
+const { SUPPORTED_LANGUAGES } = require('../src/config/languages');
+
+const PROBLEMS_DIR = path.join(__dirname, 'problems');
+const EXTENSIONS = { cpp: 'cpp', java: 'java', python: 'py', javascript: 'js' };
+
+const args = process.argv.slice(2);
+const flag = (name) => args.includes(`--${name}`);
+const option = (name) => {
+    const i = args.indexOf(`--${name}`);
+    return i >= 0 ? args[i + 1] : undefined;
+};
+
+// ---------------------------------------------------------------------------
+// Loading
+// ---------------------------------------------------------------------------
+const loadProblems = () => {
+    const only = option('only');
+    return fs.readdirSync(PROBLEMS_DIR, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && (!only || entry.name.includes(only)))
+        .map((entry) => entry.name)
+        .sort()
+        .map((slug) => {
+            const dir = path.join(PROBLEMS_DIR, slug);
+            const meta = JSON.parse(fs.readFileSync(path.join(dir, 'problem.json'), 'utf8'));
+            const read = (kind, language) => {
+                const file = path.join(dir, `${kind}.${EXTENSIONS[language]}`);
+                if (!fs.existsSync(file)) throw new Error(`${slug}: missing ${kind}.${EXTENSIONS[language]}`);
+                return fs.readFileSync(file, 'utf8');
+            };
+            return {
+                slug,
+                payload: {
+                    title: meta.title,
+                    difficulty: meta.difficulty,
+                    topic: meta.topic,
+                    description: meta.description,
+                    visibleTestCases: meta.visibleTestCases,
+                    hiddenTestCases: meta.hiddenTestCases,
+                    initialCode: SUPPORTED_LANGUAGES.map((language) => ({ language, templateCode: read('starter', language) })),
+                    referenceSolution: SUPPORTED_LANGUAGES.map((language) => ({ language, completeCode: read('solution', language) })),
+                },
+            };
+        });
+};
+
+// ---------------------------------------------------------------------------
+// Local verification (--check)
+// ---------------------------------------------------------------------------
+// Judge0 runs GCC 9 / OpenJDK 13 / Python 3.8 / Node 12, so compile in matching modes where possible.
+const RUNNERS = {
+    cpp: { file: 'main.cpp', compile: [process.env.CXX || 'g++', ['-std=c++14', '-O2', '-o', 'main', 'main.cpp']], run: ['./main', []] },
+    java: { file: 'Main.java', compile: ['javac', ['--release', '13', '-Xlint:-options', 'Main.java']], run: ['java', ['-Xss64m', 'Main']] },
+    python: { file: 'main.py', run: ['python3', ['main.py']] },
+    javascript: { file: 'main.js', run: ['node', ['main.js']] },
+};
+
+// Same leniency as Judge0: ignore trailing whitespace on lines and at the end.
+const normalize = (text) => String(text).replace(/\r/g, '').split('\n').map((line) => line.trimEnd()).join('\n').trim();
+
+const prepare = (language, source) => {
+    const runner = RUNNERS[language];
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), `codelab-${language}-`));
+    fs.writeFileSync(path.join(dir, runner.file), source);
+    if (runner.compile) {
+        const [cmd, cmdArgs] = runner.compile;
+        const result = spawnSync(cmd, cmdArgs, { cwd: dir, encoding: 'utf8' });
+        if (result.error) throw new Error(`could not run ${cmd}: ${result.error.message}`);
+        if (result.status !== 0) return { dir, compileError: (result.stderr || result.stdout).trim() };
+    }
+    return { dir };
+};
+
+const execute = (language, dir, input) => {
+    const [cmd, cmdArgs] = RUNNERS[language].run;
+    return spawnSync(cmd, cmdArgs, { cwd: dir, input, encoding: 'utf8', timeout: 10000 });
+};
+
+const checkLocally = (problems) => {
+    let failures = 0;
+    for (const { slug, payload } of problems) {
+        const tests = [...payload.visibleTestCases, ...payload.hiddenTestCases];
+        const line = [];
+        for (const language of SUPPORTED_LANGUAGES) {
+            const problems_ = [];
+            // Reference solution must pass every test.
+            const solution = payload.referenceSolution.find((s) => s.language === language).completeCode;
+            const built = prepare(language, solution);
+            if (built.compileError) {
+                problems_.push(`solution does not compile:\n${built.compileError}`);
+            } else {
+                tests.forEach((test, i) => {
+                    const result = execute(language, built.dir, test.input);
+                    if (result.status !== 0) {
+                        problems_.push(`test ${i + 1} crashed (${result.signal || `exit ${result.status}`}): ${(result.stderr || '').trim().split('\n').pop()}`);
+                    } else if (normalize(result.stdout) !== normalize(test.output)) {
+                        problems_.push(`test ${i + 1}: expected ${JSON.stringify(normalize(test.output))}, got ${JSON.stringify(normalize(result.stdout))}`);
+                    }
+                });
+            }
+            fs.rmSync(built.dir, { recursive: true, force: true });
+
+            // Starter must compile and run cleanly (its answer is expected to be wrong).
+            const starter = payload.initialCode.find((s) => s.language === language).templateCode;
+            const starterBuilt = prepare(language, starter);
+            if (starterBuilt.compileError) {
+                problems_.push(`starter does not compile:\n${starterBuilt.compileError}`);
+            } else {
+                const result = execute(language, starterBuilt.dir, payload.visibleTestCases[0].input);
+                if (result.status !== 0) problems_.push(`starter crashed: ${(result.stderr || '').trim().split('\n').pop()}`);
+            }
+            fs.rmSync(starterBuilt.dir, { recursive: true, force: true });
+
+            line.push(`${language} ${problems_.length ? 'FAIL' : 'ok'}`);
+            for (const message of problems_) {
+                failures++;
+                console.log(`    ✗ ${slug} [${language}] ${message}`);
+            }
+        }
+        console.log(`${slug.padEnd(40)} ${tests.length} tests | ${line.join(' | ')}`);
+    }
+    return failures;
+};
+
+// ---------------------------------------------------------------------------
+// Judge0 verification (--judge0), same check the admin "Create problem" endpoint runs
+// ---------------------------------------------------------------------------
+const verifyOnJudge0 = async ({ payload }) => {
+    const { getLanguageId, runBatch } = require('../src/utils/userProblemUtils');
+    const submissions = [];
+    for (const { language, completeCode } of payload.referenceSolution) {
+        for (const test of [...payload.visibleTestCases, ...payload.hiddenTestCases]) {
+            submissions.push({ language_id: getLanguageId(language), source_code: completeCode, stdin: test.input, expected_output: test.output });
+        }
+    }
+    const results = await runBatch(submissions);
+    return results.every((r) => r.status_id === 3);
+};
+
+// ---------------------------------------------------------------------------
+// Database seeding
+// ---------------------------------------------------------------------------
+const seed = async (problems) => {
+    const mongoose = require('mongoose');
+    const Problem = require('../src/models/problem');
+    const User = require('../src/models/user');
+    const dryRun = flag('dry-run');
+    const update = flag('update');
+
+    if (!process.env.DB_CONNECTION_STRING) throw new Error('DB_CONNECTION_STRING is not configured');
+    await mongoose.connect(process.env.DB_CONNECTION_STRING);
+    const summary = { created: 0, updated: 0, skipped: 0, failed: 0 };
+    try {
+        const adminQuery = process.env.SEED_ADMIN_EMAIL
+            ? User.findOne({ emailId: process.env.SEED_ADMIN_EMAIL.toLowerCase(), userType: 'admin' })
+            : User.findOne({ userType: 'admin' }).sort({ createdAt: 1 });
+        const admin = await adminQuery;
+        if (!admin) throw new Error('No admin account found. Create one first with: npm run create-admin -- you@example.com');
+        console.log(`${dryRun ? '[dry run] ' : ''}Seeding ${problems.length} problems as ${admin.emailId}\n`);
+
+        for (const problem of problems) {
+            const { title } = problem.payload;
+            const existing = await Problem.findOne({ $or: [{ title }, { tittle: title }] }).select('_id');
+            const action = existing ? (update ? 'update' : 'skip') : 'create';
+            if (action === 'skip') {
+                summary.skipped++;
+                console.log(`  skip    ${title} (already exists; use --update to overwrite)`);
+                continue;
+            }
+            if (dryRun) {
+                summary[action === 'create' ? 'created' : 'updated']++;
+                console.log(`  ${action.padEnd(7)} ${title}`);
+                continue;
+            }
+            if (flag('judge0') && !(await verifyOnJudge0(problem))) {
+                summary.failed++;
+                console.log(`  FAILED  ${title} (reference solution rejected by Judge0)`);
+                continue;
+            }
+            if (existing) {
+                await Problem.findByIdAndUpdate(existing._id, { ...problem.payload, tittle: title }, { runValidators: true });
+                summary.updated++;
+            } else {
+                await Problem.create({ ...problem.payload, problemCreator: admin._id });
+                summary.created++;
+            }
+            console.log(`  ${(existing ? 'updated' : 'created').padEnd(7)} ${title}`);
+        }
+    } finally {
+        await mongoose.disconnect();
+    }
+
+    const verb = dryRun ? 'would be ' : '';
+    console.log(`\n${summary.created} ${verb}created, ${summary.updated} ${verb}updated, ${summary.skipped} skipped${summary.failed ? `, ${summary.failed} failed` : ''}.`);
+    if (!dryRun && (summary.created || summary.updated)) {
+        console.log('The problem list is cached for up to 2 minutes (individual problems for 5), so changes may take a moment to appear.');
+    }
+    return summary.failed;
+};
+
+const main = async () => {
+    const problems = loadProblems();
+    if (problems.length === 0) throw new Error('No problems matched.');
+    for (const { slug, payload } of problems) {
+        for (const field of ['title', 'difficulty', 'topic', 'description']) {
+            if (!payload[field]) throw new Error(`${slug}: problem.json is missing "${field}"`);
+        }
+        if (!payload.visibleTestCases?.length || !payload.hiddenTestCases?.length) {
+            throw new Error(`${slug}: needs at least one visible and one hidden test case`);
+        }
+    }
+
+    if (flag('check')) {
+        const failures = checkLocally(problems);
+        console.log(failures ? `\n${failures} problem(s) found.` : `\nAll ${problems.length} problems passed in ${SUPPORTED_LANGUAGES.length} languages.`);
+        process.exitCode = failures ? 1 : 0;
+        return;
+    }
+    process.exitCode = (await seed(problems)) ? 1 : 0;
+};
+
+main().catch((err) => {
+    console.error('seedProblems failed:', err.message);
+    process.exit(1);
+});
