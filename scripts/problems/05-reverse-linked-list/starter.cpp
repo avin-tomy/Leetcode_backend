@@ -1,44 +1,17 @@
-#include <iostream>
-#include <vector>
-using namespace std;
+/**
+ * Definition for singly-linked list (already provided):
+ * struct ListNode {
+ *     int val;
+ *     ListNode* next;
+ *     ListNode(int v) : val(v), next(nullptr) {}
+ * };
+ */
 
-struct ListNode {
-    int val;
-    ListNode* next;
-    ListNode(int v) : val(v), next(nullptr) {}
-};
-
-// Reverse the linked list and return its new head.
-ListNode* reverseList(ListNode* head) {
-    // Write your solution here
-    return head;
-}
-
-ListNode* build(const vector<int>& values) {
-    ListNode dummy(0);
-    ListNode* tail = &dummy;
-    for (int v : values) {
-        tail->next = new ListNode(v);
-        tail = tail->next;
+class Solution {
+public:
+    // Reverse the linked list and return its new head.
+    ListNode* reverseList(ListNode* head) {
+        // Write your solution here
+        return head;
     }
-    return dummy.next;
-}
-
-void print(ListNode* head) {
-    for (ListNode* node = head; node; node = node->next) cout << node->val << (node->next ? " " : "");
-    cout << "\n";
-}
-
-vector<int> readInts(int count) {
-    vector<int> values(count);
-    for (auto& v : values) cin >> v;
-    return values;
-}
-
-int main() {
-    int n;
-    cin >> n;
-    ListNode* head = build(readInts(n));
-    print(reverseList(head));
-    return 0;
-}
+};

@@ -1,10 +1,7 @@
-import java.io.*;
-import java.util.*;
-
-public class Main {
+class Solution {
     // Return the minimum number of single-character inserts, deletes or replacements
     // needed to turn word1 into word2.
-    static int minDistance(String word1, String word2) {
+    public int minDistance(String word1, String word2) {
         // dp[i][j] = edits to turn the first i chars of word1 into the first j chars of word2.
         // Keep only the previous row to use O(word2.length()) memory.
         int m = word1.length(), n = word2.length();
@@ -20,20 +17,5 @@ public class Main {
             prev = curr;
         }
         return prev[n];
-    }
-
-    public static void main(String[] args) throws IOException {
-        StringTokenizer in = readAll();
-        String word1 = in.nextToken();
-        String word2 = in.nextToken();
-        System.out.println(minDistance(word1, word2));
-    }
-
-    static StringTokenizer readAll() throws IOException {
-        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringBuilder sb = new StringBuilder();
-        String line;
-        while ((line = br.readLine()) != null) sb.append(line).append(' ');
-        return new StringTokenizer(sb.toString());
     }
 }

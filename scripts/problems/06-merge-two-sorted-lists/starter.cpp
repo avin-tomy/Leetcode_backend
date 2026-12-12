@@ -1,45 +1,18 @@
-#include <iostream>
-#include <vector>
-using namespace std;
+/**
+ * Definition for singly-linked list (already provided):
+ * struct ListNode {
+ *     int val;
+ *     ListNode* next;
+ *     ListNode(int v) : val(v), next(nullptr) {}
+ * };
+ */
 
-struct ListNode {
-    int val;
-    ListNode* next;
-    ListNode(int v) : val(v), next(nullptr) {}
-};
-
-// Merge two sorted linked lists into one sorted list by splicing their nodes together. Return its head.
-ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
-    // Write your solution here
-    return list1;
-}
-
-ListNode* build(const vector<int>& values) {
-    ListNode dummy(0);
-    ListNode* tail = &dummy;
-    for (int v : values) {
-        tail->next = new ListNode(v);
-        tail = tail->next;
+class Solution {
+public:
+    // Merge two sorted linked lists by splicing their nodes together.
+    // Return the head of the merged, sorted list.
+    ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {
+        // Write your solution here
+        return list1;
     }
-    return dummy.next;
-}
-
-void print(ListNode* head) {
-    for (ListNode* node = head; node; node = node->next) cout << node->val << (node->next ? " " : "");
-    cout << "\n";
-}
-
-vector<int> readInts(int count) {
-    vector<int> values(count);
-    for (auto& v : values) cin >> v;
-    return values;
-}
-
-int main() {
-    int n, m;
-    cin >> n >> m;
-    ListNode* list1 = build(readInts(n));
-    ListNode* list2 = build(readInts(m));
-    print(mergeTwoLists(list1, list2));
-    return 0;
-}
+};

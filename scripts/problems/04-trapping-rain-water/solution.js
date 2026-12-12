@@ -1,9 +1,6 @@
-const data = require('fs').readFileSync(0, 'utf8').split(/\s+/).filter(Boolean);
-let pos = 0;
-const next = () => data[pos++];
-
 /**
- * height[i] is the height of bar i (width 1). Return the total units of trapped water.
+ * Each bar has width 1 and height height[i].
+ * Return the total units of water trapped after it rains.
  * @param {number[]} height
  * @return {number}
  */
@@ -27,8 +24,3 @@ function trap(height) {
     }
     return water;
 }
-
-const n = Number(next());
-const height = [];
-for (let i = 0; i < n; i++) height.push(Number(next()));
-console.log(trap(height));
