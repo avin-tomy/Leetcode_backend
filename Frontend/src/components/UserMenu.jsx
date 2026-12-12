@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useDispatch, useSelector } from 'react-redux';
-import { ListChecks, LogOut, ShieldCheck } from 'lucide-react';
+import { LogOut, ShieldCheck } from 'lucide-react';
 import { logoutUser } from '../authSlice';
 
 function UserMenu() {
@@ -27,7 +27,6 @@ function UserMenu() {
         </div>
         <div className="my-1 h-px bg-base-300" />
         <ul className="menu menu-sm w-full p-0" onClick={closeMenu}>
-          <li><Link to="/"><ListChecks size={16} /> Problems</Link></li>
           {isAdmin && <li><Link to="/admin"><ShieldCheck size={16} /> Admin panel</Link></li>}
           <li>
             <button type="button" className="text-error" onClick={() => dispatch(logoutUser())}>

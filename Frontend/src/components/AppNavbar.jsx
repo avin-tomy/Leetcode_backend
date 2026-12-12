@@ -18,7 +18,7 @@ function AppNavbar() {
           <NavLink to="/" end className={linkClass}>Problems</NavLink>
           {user?.role === 'admin' && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
         </div>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-3">
           <ThemeToggle />
           <UserMenu />
         </div>

@@ -283,8 +283,10 @@ function ProblemWorkspace({ problemId }) {
             Submit
           </button>
         </div>
-        <ThemeToggle />
-        <UserMenu />
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <UserMenu />
+        </div>
       </header>
 
       {/* Workspace */}
@@ -404,7 +406,7 @@ function ProblemWorkspace({ problemId }) {
                 <Code size={14} className="text-success" /> Code
               </span>
               <select
-                className="select select-ghost select-xs w-auto font-medium"
+                className="select select-xs w-auto border-base-300 bg-base-200 font-medium"
                 value={selectedLanguage}
                 onChange={(e) => setSelectedLanguage(e.target.value)}
                 aria-label="Language"

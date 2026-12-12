@@ -110,6 +110,15 @@
   background-size: 32px 32px;
 }
 
+/* ---------- Select dropdowns ---------- */
+/* daisyUI's customizable select popup inherits the select's background, so ghost/transparent
+   selects produced a see-through option list. Always give the popup a solid surface. */
+::picker(select) {
+  background-color: var(--color-base-100);
+  border-color: var(--color-base-300);
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.45);
+}
+
 /* ---------- Typography plugin, mapped onto the daisyUI theme ---------- */
 .prose {
   --tw-prose-body: color-mix(in oklab, var(--color-base-content) 85%, transparent);
